@@ -26,9 +26,9 @@
   (** 향후 작성 **)
 
 - **타사 사이트 참고**  
-  백준 - https://www.acmicpc.net/ 
-  프로그래머스 - https://programmers.co.kr/
-  리트코드 - https://leetcode.com/
+  백준 - https://www.acmicpc.net/ <br />
+  프로그래머스 - https://programmers.co.kr/ <br />
+  리트코드 - https://leetcode.com/ <br />
 
 ---
 
