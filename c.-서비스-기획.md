@@ -238,6 +238,45 @@
     <th>작성일</th>
   </thead>
   <tbody>
+    <tr>
+      <td align="center">백준</td>
+      <td align="center">스타트링크</td>
+      <td align="center">2010년</td>
+      <td align="center">"대한민국 대표 알고리즘 사이트"</td>
+      <td align="center">https://www.acmicpc.net</td>
+      <td align="center">30만</td>
+      <td align="center">공개정보없음</td>
+      <td align="center">한국 개발자 친화적, 대회/문제 다양</td>
+      <td align="center">해설/추천/피드백 자동화 부족</td>
+      <td align="center">코딩 테스트 중심</td>
+      <td align="center">-</td>
+      <td align="center">-</td>
+      <td align="center">-</td>
+      <td align="center">2025-04-09</td>
+    </tr>
+    <tr>
+      <td align="center">프로그래머스</td>
+      <td align="center">(주)그랩</td>
+      <td align="center">2016년</td>
+      <td align="center">“실전 코딩 테스트의 동반자”</td>
+      <td align="center">https://www.programmers.co.kr</td>
+      <td align="center">30만~50만</td>
+      <td align="center">공개정보없음</td>
+      <td align="center">다양한 알고리즘 문제와 기업형 코딩 테스트 대비 문제 제공<br>
+                         사용자 친화적인 인터페이스 및 교육 콘텐츠 제공<br>
+                         기업 채용 연계 서비스 및 커뮤니티 활성화
+      </td>
+      <td align="center">일부 문제의 난이도 편차가 있음<br>
+                         채점 속도 및 피드백의 실시간성에서 개선 여지 존재
+      </td>
+      <td align="center">코딩 테스트 및 알고리즘 공부에 특화된 플랫폼<br>
+                         교육 콘텐츠와 취업 연계 기능 강화
+      </td>
+      <td align="center">-</td>
+      <td align="center">-</td>
+      <td align="center">-</td>
+      <td align="center">2025-04-09</td>
+    </tr>
   </tbody>
 </table>
 
