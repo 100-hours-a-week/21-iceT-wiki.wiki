@@ -84,7 +84,7 @@
       <td align="center">알파코드</td>
       <td align="center">3년 전</td>
       <td align="left">- 알파코드 소개</td>
-      <td align="left">- 재미로 보면 좋을 듯 (3년 전 영상)</td>
+      <td align="left">- 참고 자료(3년 전 영상)</td>
       <td align="center"><a href="https://www.youtube.com/watch?v=cEUIhLOgWZI">YouTube</a></td>
     </tr>
     <tr>
