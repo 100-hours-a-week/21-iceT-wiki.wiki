@@ -306,3 +306,60 @@ Bitbucket Pipelines | Bitbucket 연동 가능 | 기능 제약, 설정 유연성 
 
 
 <!-- notionvc: 114e17a4-a3e3-4a72-a2b1-9fd10a28928e -->
+
+<h3>브랜치 전략 및 트리거 정책</h3>
+
+브랜치 | 트리거 조건 | 수행 작업
+-- | -- | --
+feature/* | PR 생성 시 | Lint, Unit Test
+develop | Push or PR 생성 시 | Lint, Unit Test, Integration Test
+main | Merge or Push 시 | Lint, 모든 테스트, Build, Artifact 저장
+
+
+<hr>
+<h2></h2>
+
+<h2>파이프라인 단계별 구성</h2>
+<h3>1. Checkout 단계</h3>
+<ul>
+<li>GitHub 저장소에서 코드 가져오기</li>
+</ul>
+<pre><code class="language-yaml">
+
+- uses: actions/checkout@v3
+
+</code></pre>
+<hr>
+<h3>2. 정적 분석 단계 (Lint)</h3>
+<ul>
+<li>프론트엔드: Prettier</li>
+<li>백엔드: Checkstyle or Prettier for Java</li>
+<li>AI 서버: flake8</li>
+</ul>
+<pre><code class="language-yaml">
+
+npm run format:check
+prettier --check \\&quot;src/**/*.java\\&quot;
+flake8 app
+
+</code></pre>
+<hr>
+<h3>3. 테스트 단계</h3>
+
+모듈 | 단위 테스트 | 통합 테스트
+-- | -- | --
+FE (React) | Jest | Cypress (선택적)
+BE (Spring Boot) | JUnit5 | Spring 환경 통합 테스트
+AI (FastAPI) | pytest (unit) | requests + pytest (API 통합)
+
+
+<p>실행 예시:</p>
+<pre><code class="language-yaml">
+
+npm run test:unit
+./gradlew test
+pytest tests/unit
+
+</code></pre>
+<!-- notionvc: ac7fa29e-6e60-4564-8aa7-8083faa3e64a -->
+<!-- notionvc: 1301e2f7-6001-49d1-ac7a-d4d12c75208e -->
