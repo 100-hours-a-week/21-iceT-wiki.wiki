@@ -29,6 +29,15 @@ API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 �
 응답 예시 성공 (200 OK)
 ```json
 {
+  "language": "python",
+  "solution_code": "a, b = map(int, input().split())\nprint(a + b)",
+  "algorithm": "단순한 수 입력 및 합 계산",
+  "data_structure": "없음"
+}
+```
+실패 (400 Bad Request)
+```json
+{
   "error": {
     "code": "INVALID_REQUEST",
     "message": "입력 형식이 잘못되었습니다. problem_number는 필수입니다.",
@@ -38,7 +47,8 @@ API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 �
   "data": null
 }
 ```
-실패 (400 Bad Request)
+
+실패 (500 Bad Request)
 ```json
 {
   "error": {
