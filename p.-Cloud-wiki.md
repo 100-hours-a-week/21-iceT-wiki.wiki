@@ -42,11 +42,11 @@
 <h3>💡 배포 절차 요약</h3>
 <ol>
 <li>로컬에서 각각의 서비스(React, Spring Boot, FastAPI)를 빌드</li>
-<li>EC2 서버에 SSH 접속</li>
+<li>GCP 서버에 SSH 접속</li>
 <li><code>ftp</code>로  빌드 결과물을 GCP의 Compute Engine에 업로드</li>
 <li>각 서비스의 실행 스크립트를 수동으로 실행
 <ol>
-<li>MySQL은 EC2 내에서 이미 상시 실행 중</li>
+<li>MySQL은 GCP 인스턴스 내에서 이미 상시 실행 중</li>
 </ol>
 </li>
 <li>배포 완료 후 수동으로 정상 동작 여부 확인</li>
