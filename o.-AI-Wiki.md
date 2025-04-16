@@ -44,8 +44,7 @@ API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 �
     "code": "INVALID_REQUEST",
     "message": "입력 형식이 잘못되었습니다. problem_number는 필수입니다.",
     "hint": "필수 필드 누락 여부를 확인하세요."
-  },
-  "data": null
+  }
 }
 ```
 
@@ -56,8 +55,7 @@ API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 �
     "code": "INTERNAL_SERVER_ERROR",
     "message": "모델 추론 중 오류가 발생했습니다.",
     "hint": "서버 로그를 확인하거나 모델 상태를 점검하세요."
-  },
-  "data": null
+  }
 }
 ```
 
