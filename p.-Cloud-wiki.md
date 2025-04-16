@@ -213,6 +213,87 @@
 <hr>
 <br>
 
+<h2>구성도 및 기술 명세</h2>
+
+<h3>1. 구성도</h3>
+<p>
+  Google Cloud Platform(GCP)의 <strong>Compute Engine 단일 인스턴스</strong>에 모든 서비스를 통합 배포하는 구조로 운영되고 있으며, 다음과 같은 흐름으로 동작합니다:
+</p>
+<ol>
+  <li>클라우드 담당자들은 로컬(Local) 환경에서 각각의 서비스를 빌드합니다.</li>
+  <li>빌드 결과물(React 정적 파일, Spring Boot JAR, FastAPI 앱, 모델 파일 등)을 <strong>FTP를 통해 GCP 인스턴스로 전송</strong>합니다.</li>
+  <li>
+    GCP 내 단일 <strong>Compute Engine 인스턴스</strong>에 다음 서비스가 함께 구동됩니다:
+    <ul>
+      <li>React (정적 파일, Nginx로 제공)</li>
+      <li>Spring Boot (Java 21, systemd로 관리)</li>
+      <li>FastAPI (Gunicorn으로 실행, systemd 관리)</li>
+      <li>MySQL (서버 내 DB, systemctl로 관리)</li>
+    </ul>
+  </li>
+  <li>배포 이후 개발자가 SSH로 접속하여 각 서비스를 <strong>수동으로 재시작</s
+![빅뱅배포_아키텍쳐](https://github.com/user-attachments/assets/01f0f1fb-0bc9-48f7-8026-c14156a2acb3)
+trong>하거나 상태를 점검합니다.</li>
+</ol>
+<p><em>※ 전체 서비스는 10.160.0.0/24 VPC 내에 위치한 하나의 Compute Engine에서 동작합니다.</em></p>
+
+<hr>
+
+<h3>2. 주요 기술 요소 명세</h3>
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th>내용</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>클라우드 플랫폼</strong></td><td>Google Cloud Platform (GCP)</td></tr>
+    <tr><td><strong>네트워크</strong></td><td>VPC 10.160.0.0/24, 외부 접속용 퍼블릭 IP 사용</td></tr>
+    <tr><td><strong>서버 인스턴스</strong></td><td>Compute Engine (Ubuntu 22.04, e2-medium)</td></tr>
+    <tr><td><strong>웹 프론트엔드</strong></td><td>React (정적 파일, Nginx로 서빙)</td></tr>
+    <tr><td><strong>백엔드 서비스</strong></td><td>Spring Boot (JAR 파일 실행, Java 21, Gradle)</td></tr>
+    <tr><td><strong>AI 서버</strong></td><td>FastAPI + Gunicorn</td></tr>
+    <tr><td><strong>데이터베이스</strong></td><td>MySQL (서버 내부 설치, 로컬 접근)</td></tr>
+    <tr><td><strong>배포 방식</strong></td><td>로컬 빌드 → FTP 전송 → GCP 인스턴스 배치 → SSH 접속 후 수동 재시작</td></tr>
+    <tr><td><strong>배포 도구</strong></td><td>FTP 클라이언트 (FileZilla, CLI <code>ftp</code> 등), SSH (CLI 또는 VSCode Remote)</td></tr>
+    <tr><td><strong>프로세스 관리</strong></td><td><code>systemd</code>를 통한 백엔드 및 AI 서버 제어 (<code>systemctl start/stop/restart</code>)</td></tr>
+    <tr><td><strong>배포 시기</strong></td><td>매주 금요일 18:00, 수동 운영</td></tr>
+    <tr><td><strong>빌드 도구</strong></td><td>Gradle (Spring Boot), npm (React), pip (FastAPI)</td></tr>
+    <tr>
+      <td><strong>관련 명령어</strong></td>
+      <td>
+        <ul>
+          <li><code>scp</code> 또는 <code>ftp</code>로 파일 전송</li>
+          <li><code>sudo systemctl restart spring.service</code></li>
+          <li><code>sudo systemctl restart fastapi.service</code></li>
+          <li><code>sudo systemctl status nginx</code></li>
+          <li><code>sudo tail -f /var/log/syslog</code></li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h3>3. 배포 전/후 상태 요약</h3>
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>상태</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>배포 전</strong></td><td>로컬에서 모든 서비스 빌드, 빌드 아티팩트 생성</td></tr>
+    <tr><td><strong>전송 중</strong></td><td>FTP로 산출물을 GCP 서버에 업로드</td></tr>
+    <tr><td><strong>배포 후</strong></td><td>각 서비스 수동 재시작 (<code>systemctl</code>, Nginx reload 등) 후 동작 상태 점검</td></tr>
+  </tbody>
+</table>
+<hr>
+<br>
+
 <h1>2단계: CI(지속적 통합) 파이프라인 구축 설계</h1>
 
 ### 1) **휴먼 에러 감소**
