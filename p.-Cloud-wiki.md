@@ -396,51 +396,96 @@ feature/* | PR 생성 시 | Lint, Unit Test
 develop | Push or PR 생성 시 | Lint, Unit Test, Integration Test
 main | Merge or Push 시 | Lint, 모든 테스트, Build, Artifact 저장
 
-
-<hr>
-<h2></h2>
-
-<h2>파이프라인 단계별 구성</h2>
-<h3>1. Checkout 단계</h3>
+<h3>1. <strong>Checkout 단계</strong></h3>
 <ul>
-<li>GitHub 저장소에서 코드 가져오기</li>
+<li>목적: GitHub 저장소에서 코드 체크아웃</li>
+<li>사용 액션:</li>
 </ul>
-<pre><code class="language-yaml">
-
-- uses: actions/checkout@v3
+<pre><code class="language-yaml">yaml
+복사편집
+- name: Checkout repository
+  uses: actions/checkout@v3
 
 </code></pre>
 <hr>
-<h3>2. 정적 분석 단계 (Lint)</h3>
+<h3>2. <strong>정적 분석 단계 (Lint)</strong></h3>
+<h3>프론트엔드 (React)</h3>
 <ul>
-<li>프론트엔드: Prettier</li>
-<li>백엔드: Checkstyle or Prettier for Java</li>
-<li>AI 서버: flake8</li>
+<li>도구: Prettier</li>
+<li>명령어:</li>
 </ul>
-<pre><code class="language-yaml">
+<pre><code class="language-yaml">yaml
+복사편집
+- name: Run Prettier check (Frontend)
+  run: npm run format:check
 
-npm run format:check
-prettier --check \\&quot;src/**/*.java\\&quot;
-flake8 app
+</code></pre>
+<h3>백엔드 (Spring Boot)</h3>
+<ul>
+<li>도구: Checkstyle 또는 Prettier for Java</li>
+<li>명령어 예시:</li>
+</ul>
+<pre><code class="language-yaml">yaml
+복사편집
+- name: Run Java format check (Backend)
+  run: prettier --check &quot;src/**/*.java&quot;
+
+</code></pre>
+<p>※ 또는 Checkstyle을 사용한 경우:</p>
+<pre><code class="language-yaml">yaml
+복사편집
+- name: Run Checkstyle (Backend)
+  run: ./gradlew checkstyleMain checkstyleTest
+
+</code></pre>
+<h3>AI 서버 (FastAPI)</h3>
+<ul>
+<li>도구: flake8</li>
+<li>명령어:</li>
+</ul>
+<pre><code class="language-yaml">yaml
+복사편집
+- name: Run flake8 (AI Server)
+  run: flake8 app
 
 </code></pre>
 <hr>
-<h3>3. 테스트 단계</h3>
+<h3>3. <strong>테스트 단계</strong></h3>
 
 모듈 | 단위 테스트 | 통합 테스트
 -- | -- | --
-FE (React) | Jest | Cypress (선택적)
-BE (Spring Boot) | JUnit5 | Spring 환경 통합 테스트
-AI (FastAPI) | pytest (unit) | requests + pytest (API 통합)
+프론트엔드 | Jest (npm run test:unit) | Cypress (npm run test:e2e) (선택)
+백엔드 | JUnit5 (./gradlew test) | Spring 통합 테스트 포함됨
+AI 서버 | pytest (pytest tests/unit) | pytest + requests (pytest tests/integration)
 
 
-<p>실행 예시:</p>
-<pre><code class="language-yaml">
+<h3>프론트엔드 (React)</h3>
+<pre><code class="language-yaml">yaml
+복사편집
+- name: Run unit tests (Frontend)
+  run: npm run test:unit
 
-npm run test:unit
-./gradlew test
-pytest tests/unit
+# 선택적으로 포함 (Cypress를 사용하는 경우)
+- name: Run E2E tests (Frontend)
+  run: npm run test:e2e
 
 </code></pre>
-<!-- notionvc: ac7fa29e-6e60-4564-8aa7-8083faa3e64a -->
-<!-- notionvc: 1301e2f7-6001-49d1-ac7a-d4d12c75208e -->
+<h3>백엔드 (Spring Boot)</h3>
+<pre><code class="language-yaml">yaml
+복사편집
+- name: Run unit &amp; integration tests (Backend)
+  run: ./gradlew test
+
+</code></pre>
+<p>※ Spring 환경에서 통합 테스트는 <code>@SpringBootTest</code> 등의 어노테이션으로 함께 실행됨</p>
+<h3>AI 서버 (FastAPI)</h3>
+<pre><code class="language-yaml">yaml
+복사편집
+- name: Run unit tests (AI)
+  run: pytest tests/unit
+
+- name: Run integration tests (AI)
+  run: pytest tests/integration
+
+</code></pre>
+<!-- notionvc: 0d382e2e-6f95-4d5e-9236-b0020ae6d47c -->
