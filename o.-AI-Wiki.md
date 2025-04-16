@@ -60,3 +60,18 @@ API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 �
   "data": null
 }
 ```
+
+### 코드 피드백
+
+엔드포인트 : `POST /generate/feedback`
+
+```json
+{
+  "error": {
+    "code": "INTERNAL_SERVER_ERROR",
+    "message": "모델 추론 중 오류가 발생했습니다.",
+    "hint": "서버 로그를 확인하거나 모델 상태를 점검하세요."
+  },
+  "data": null
+}
+```
