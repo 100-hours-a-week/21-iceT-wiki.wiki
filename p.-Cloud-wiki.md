@@ -236,7 +236,8 @@
 trong>하거나 상태를 점검합니다.</li>
 </ol>
 <p><em>※ 전체 서비스는 10.160.0.0/24 VPC 내에 위치한 하나의 Compute Engine에서 동작합니다.</em></p>
-
+<br>
+<img width="863" height="700" alt="image" src="https://github.com/user-attachments/assets/e8e4eb49-b52b-4b4e-9d2c-b2b0227d16f4"/>
 <hr>
 
 <h3>2. 주요 기술 요소 명세</h3>
