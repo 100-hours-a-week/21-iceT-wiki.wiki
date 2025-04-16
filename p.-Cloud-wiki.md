@@ -102,6 +102,116 @@
 </table>
 <hr>
 <br>
+<h2>배포 절차 설명서 (Manual Deployment Guide)</h2>
+<h3>1. 기본 배포 일정</h3>
+<p>
+<ul>
+  <li><strong>배포 시점:</strong> 매주 금요일 18:00</li>
+  <li><strong>배포 주체:</strong> 각 파트별 담당자가 역할별로 순차적으로 수행</li>
+  <li><strong>배포 방식:</strong> GCP 단일 인스턴스 내 수작업 배포</li>
+</ul>
+
+<hr>
+
+<h3>2. 담당자 및 역할 분담</h3>
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead>
+    <tr><th>파트</th><th>담당자</th><th>주요 역할</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>프론트엔드</td><td>noah</td><td>로컬 빌드, GCP 인스턴스로 파일 전송, Nginx 재시작</td></tr>
+    <tr><td>백엔드</td><td>sophie</td><td>서버 코드 업데이트, 의존성 설치, 서버 프로세스 재시작</td></tr>
+    <tr><td>AI</td><td>evan</td><td>모델 업데이트, 추론 서버 점검 및 재시작</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h3>3. 사용 도구</h3>
+<ul>
+  <li><strong>GCP 인스턴스</strong> (Ubuntu 22.04 기준)</li>
+  <li><strong>Git</strong>: 코드 버전 관리</li>
+  <li><strong>Nginx</strong>: 정적 파일 서빙 (프론트)</li>
+  <li><strong>Gradle</strong>: 백엔드(Spring Boot) 애플리케이션 빌드 도구</li>
+  <li><strong>Java (JDK 21)</strong>: 스프링 부트 애플리케이션 실행 환경</li>
+  <li><strong>Gunicorn</strong>: 백엔드 및 AI 서버 실행</li>
+  <li><strong>Systemd</strong>: 백엔드 및 AI 서버 프로세스를 서비스로 관리 (시작/중지/재시작)</li>
+  <li><strong>ftp / ssh</strong>: 파일 전송 및 원격 접속</li>
+</ul>
+
+<hr>
+
+<h3>4. 예상 소요 시간 및 다운타임</h3>
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead>
+    <tr><th>작업 항목</th><th>소요 시간</th><th>다운타임 발생 여부</th><th>비고</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>프론트 배포</td><td>약 2분</td><td>없음</td><td>정적 파일 교체</td></tr>
+    <tr><td>백엔드 배포</td><td>약 5분</td><td>있음 (최대 30초)</td><td>서버 재시작 시</td></tr>
+    <tr><td>AI 서버 배포</td><td>약 5분</td><td>있음 (최대 1분)</td><td>모델 교체 및 재시작 시</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h3>5. 배포 절차</h3>
+
+<h4>1단계: 사전 점검 (17:00~18:00)</h4>
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead>
+    <tr><th>항목</th><th>담당자</th><th>체크 여부</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>모든 코드가 main 브랜치에 병합되었는가?</td><td>전체</td><td>[ ]</td></tr>
+    <tr><td>.env 등 환경 설정은 최신 상태인가?</td><td>백엔드/AI</td><td>[ ]</td></tr>
+    <tr><td>에러 로그 확인 및 이슈 클리어</td><td>전체</td><td>[ ]</td></tr>
+    <tr><td>사용자 트래픽 적은 시간대인지 확인</td><td>전체</td><td>[ ]</td></tr>
+    <tr><td>기존 버전 백업(옵션)</td><td>백엔드/AI</td><td>[ ]</td></tr>
+  </tbody>
+</table>
+
+<h4>2단계: 프론트엔드 배포 (18:00~18:10)</h4>
+<p>- 로컬에서 빌드 후 서버 업로드 및 Nginx 재시작</p>
+
+<h4>3단계: 백엔드 배포 (18:10~18:20)</h4>
+<p>- 백엔드 코드 Pull, 의존성 설치, 프로세스 재시작</p>
+
+<h4>4단계: AI 서버 배포 (18:20~18:30)</h4>
+<p>- 모델 파일 교체, 서버 재시작 및 테스트</p>
+
+<h4>5단계: 배포 후 점검 (18:30~19:00)</h4>
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead>
+    <tr><th>점검 항목</th><th>담당자</th><th>방법</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>프론트 화면 정상 작동 여부</td><td>noah</td><td>직접 접속 확인 (브라우저)</td></tr>
+    <tr><td>주요 API 응답 확인</td><td>sophie</td><td>Postman / curl 등</td></tr>
+    <tr><td>AI 추론 응답 확인</td><td>evan</td><td>테스트 요청 전송</td></tr>
+    <tr><td>에러 로그 확인</td><td>전체</td><td><code>journalctl</code>, <code>tail -f</code></td></tr>
+    <tr><td>장애 발생 시 롤백 여부 확인</td><td>전체</td><td>이전 태그 or 코드로 복원</td></tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h3>6. 배포 체크리스트</h3>
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead>
+    <tr><th>단계</th><th>항목</th><th>완료 여부</th><th>담당자</th><th>비고</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>코드 머지 완료</td><td>[ ]</td><td>전체</td><td>main 브랜치 기준</td></tr>
+    <tr><td>2</td><td>프론트 빌드 및 업로드</td><td>[ ]</td><td>noah</td><td>Nginx 재시작 포함</td></tr>
+    <tr><td>3</td><td>백엔드 코드 pull 및 서버 재시작</td><td>[ ]</td><td>sophie</td><td>의존성 설치 포함</td></tr>
+    <tr><td>4</td><td>AI 모델 업데이트 및 서버 재시작</td><td>[ ]</td><td>evan</td><td>모델 로딩 확인</td></tr>
+    <tr><td>5</td><td>기능 확인 (전체 서비스)</td><td>[ ]</td><td>전체</td><td>직접 접속 확인</td></tr>
+    <tr><td>6</td><td>에러 로그 및 다운타임 모니터링</td><td>[ ]</td><td>전체</td><td>최소 30분 관찰</td></tr>
+  </tbody>
+</table>
+<hr>
+<br>
 
 <h1>2단계: CI(지속적 통합) 파이프라인 구축 설계</h1>
 
