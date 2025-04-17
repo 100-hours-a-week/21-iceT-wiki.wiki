@@ -63,7 +63,9 @@
 <hr>
 <h3>3. CD 파이프라인 설계</h3>
 <h3>CD 파이프라인 흐름도</h3>
-<p><img src="attachment:3a37678f-d364-4761-9c51-4ed0e316a866:ChatGPT_Image_2025%E1%84%82%E1%85%A7%E1%86%AB_4%E1%84%8B%E1%85%AF%E1%86%AF_17%E1%84%8B%E1%85%B5%E1%86%AF_%E1%84%8B%E1%85%A9%E1%84%92%E1%85%AE_03_41_12.png" alt="ChatGPT Image 2025년 4월 17일 오후 03_41_12.png"></p>
+
+![image](https://github.com/user-attachments/assets/070b3770-bede-466b-b717-75457d74eee3)
+
 <h3><strong>도구/방식 선택</strong></h3>
 <ul>
 <li>배포 대상: GCP Compute Engine VM</li>
@@ -213,7 +215,6 @@
 </code></pre>
 <h3>Health Check 스크립트 (SpringBoot)</h3>
 <pre><code class="language-bash">
-#!/bin/bash
 
 # 애플리케이션 포트 (기본: 8080)
 PORT=8080
@@ -232,7 +233,6 @@ fi
 </code></pre>
 <h3>Health Check 스크립트 (FastAPI)</h3>
 <pre><code class="language-bash">
-#!/bin/bash
 
 PORT=8000
 ENDPOINT=&quot;/health&quot;
