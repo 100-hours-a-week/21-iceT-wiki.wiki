@@ -1,6 +1,6 @@
 # 모델 API 설계
 
-## 1. 엔드포인트 목록 및 기능 설명
+## 1. 엔드포인트 목록 및 기능
 
 | 기능 | Method | Endpoint | 설명 |
 |------|--------|-----------|------|
@@ -396,7 +396,23 @@ class ErrorResponse(BaseModel):
     error: ErrorDetail
 ```
 
-### 4. 서비스 구조에서의 역할 및 연동 관계
+#### 각 API와 연결
+| API Endpoint | Request Model | Success Response | Error Response |
+|--------------|----------------|------------------|----------------|
+| `/api/v1/solution` | `SolutionRequest` | `SolutionResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
+| `/api/v2/feedback/start` | `FeedbackStartRequest` | `FeedbackStartResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
+| `/api/v2/feedback/answer` | `FeedbackAnswerRequest` | `FeedbackAnswerResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
+| `/api/v2/interview/start` | `InterviewStartRequest` | `InterviewStartResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
+| `/api/v2/interview/answer` | `InterviewAnswerRequest` | `InterviewAnswerResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
+| `/api/v2/interview/end` | `InterviewEndRequest` | `InterviewEndResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
+| `/api/v3/cluster` | `UserClusterRequest` | `UserClusterResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
+| `/api/v4/recommendation` | `RecommendationRequest` | `RecommendationResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
+
+
+
+
+
+## 4. 서비스 구조에서의 역할 및 연동 관계
 
 ```
 (Client)
