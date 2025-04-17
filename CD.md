@@ -106,14 +106,14 @@
 
 단계 | 설명
 -- | --
-1. 트리거 | main 브랜치에 태그(release-*)가 push되면 CD 시작
-2. 아티팩트 다운로드 | CI에서 생성된 빌드 결과물(.jar, React build/, FastAPI/) 다운로드
-3. 전송 | GCP VM에 ftp로 업로드
-4. Blue 버전 배포 준비 | 새 버전 디렉토리에 배치, systemd 서비스 준비
-5. 헬스 체크 | FastAPI와 SpringBoot API /health 호출 결과 확인
-6. 트래픽 전환 (Nginx switch) | symlink 변경 또는 Nginx config 스왑 후 reload
-7. 모니터링 | 10분간 응답 모니터링 후 문제 없으면 green 버전 제거
-8. 실패 시 롤백 | symlink 이전 버전으로 복원 + 서비스 재시작
+트리거 | main 브랜치에 태그(release-*)가 push되면 CD 시작
+아티팩트 다운로드 | CI에서 생성된 빌드 결과물(.jar, React build/, FastAPI/) 다운로드
+전송 | GCP VM에 ftp로 업로드
+Blue 버전 배포 준비 | 새 버전 디렉토리에 배치, systemd 서비스 준비
+헬스 체크 | FastAPI와 SpringBoot API /health 호출 결과 확인
+트래픽 전환 (Nginx switch) | symlink 변경 또는 Nginx config 스왑 후 reload
+모니터링 | 10분간 응답 모니터링 후 문제 없으면 green 버전 제거
+실패 시 롤백 | symlink 이전 버전으로 복원 + 서비스 재시작
 
 
 <h3><strong>롤백 전략</strong></h3>
@@ -216,10 +216,10 @@
 <h3>Health Check 스크립트 (SpringBoot)</h3>
 <pre><code class="language-bash">
 
-# 애플리케이션 포트 (기본: 8080)
+// 애플리케이션 포트 (기본: 8080)
 PORT=8080
 
-# 헬스체크 요청
+// 헬스체크 요청
 RESPONSE=$(curl -s -o /dev/null -w &quot;%{http_code}&quot; &quot;$URL&quot;)
 
 if [ &quot;$RESPONSE&quot; -eq 200 ]; then
