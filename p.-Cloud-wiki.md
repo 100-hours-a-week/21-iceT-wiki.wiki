@@ -277,7 +277,79 @@
 
 <hr>
 
-<h3>3. 배포 전/후 상태 요약</h3>
+<h3>3. GCP 사용 이유</h3>
+
+<strong>GCP vs AWS 시간당 비용 비교</strong>
+
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead>
+    <tr>
+      <th>플랫폼</th>
+      <th>인스턴스</th>
+      <th>vCPU</th>
+      <th>RAM</th>
+      <th>시간당 요금 (USD)</th>
+      <th>비고</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>GCP</strong></td>
+      <td><code>n2-standard-2</code></td>
+      <td>2</td>
+      <td>8GB</td>
+      <td><strong>$0.124718 / 1 hour</strong></td>
+      <td><strong>신규 고객을 위한 $300의 무료 크레딧 제공</strong></td>
+    </tr>
+    <tr>
+      <td><strong>AWS</strong></td>
+      <td><code>t3.large</code></td>
+      <td>2</td>
+      <td>8GB</td>
+      <td><strong>$0.104 / 1 hour</strong></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>신규 사용자에게 $300 크레딧 제공</strong></p>
+<p>→ MVP 개발 단계에서는 GCP를 사용하는 것이 <strong>비용 부담 없이 충분히 테스트 및 개발이 가능하다고 판단</strong></p>
+
+<h3>💡 한 달 기준 예상 비용 (24시간 × 30일 운영 시)</h3>
+
+<table border="1" cellspacing="0" cellpadding="8">
+  <thead>
+    <tr>
+      <th>플랫폼</th>
+      <th>인스턴스</th>
+      <th>시간당 요금 (USD)</th>
+      <th>월간 요금 (USD)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>GCP</strong></td>
+      <td><code>n2-standard-2</code></td>
+      <td>$0.124718</td>
+      <td><strong>$89.80</strong></td>
+    </tr>
+    <tr>
+      <td><strong>AWS</strong></td>
+      <td><code>t3.large</code></td>
+      <td>$0.104</td>
+      <td><strong>$74.88</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<blockquote>
+  ⮕ GCP가 AWS보다 시간당 요금은 높지만, 신규 사용자에게 제공되는 $300 크레딧을 활용하면<br>
+  초기 3개월 동안 실질적으로 <strong>비용 부담 없이 테스트 및 개발</strong>이 가능
+</blockquote>
+
+<hr>
+
+<h3>4. 배포 전/후 상태 요약</h3>
 <table border="1" cellspacing="0" cellpadding="8">
   <thead>
     <tr>
