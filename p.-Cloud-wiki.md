@@ -91,7 +91,7 @@
     <tr>
       <td>확장성 제약</td>
       <td>- 모듈 단위 수평 확장 불가</td>
-      <td>- 트래픽이 FastAPI에 몰려도 FastAPI만 따로 늘릴 수 없음 → 전체 인스턴스 스펙을 올리는 수직 확장만 가능 → 비용 비효율 (예: t3 → m5 변경)</td>
+      <td>- 트래픽이 FastAPI에 몰려도 FastAPI만 따로 늘릴 수 없음 → 전체 인스턴스 스펙을 올리는 수직 확장만 가능 → 비용 비효율 (예: n2-standard-2 → n2-standard-4 변경)</td>
     </tr>
     <tr>
       <td>변경 추적 어려움</td>
@@ -250,7 +250,7 @@
   <tbody>
     <tr><td><strong>클라우드 플랫폼</strong></td><td>Google Cloud Platform (GCP)</td></tr>
     <tr><td><strong>네트워크</strong></td><td>VPC 10.160.0.0/24, 외부 접속용 퍼블릭 IP 사용</td></tr>
-    <tr><td><strong>서버 인스턴스</strong></td><td>Compute Engine (Ubuntu 22.04, e2-medium)</td></tr>
+    <tr><td><strong>서버 인스턴스</strong></td><td>Compute Engine (Ubuntu 22.04, n2-standard-2)</td></tr>
     <tr><td><strong>웹 프론트엔드</strong></td><td>React (정적 파일, Nginx로 서빙)</td></tr>
     <tr><td><strong>백엔드 서비스</strong></td><td>Spring Boot (JAR 파일 실행, Java 21, Gradle)</td></tr>
     <tr><td><strong>AI 서버</strong></td><td>FastAPI + Gunicorn</td></tr>
