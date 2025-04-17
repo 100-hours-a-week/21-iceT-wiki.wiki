@@ -442,7 +442,7 @@ PR마다 일관된 테스트와 품질 검증이 자동 수행되어, 팀원 간
 <p>그에 비해 GitHub는 브랜치별 테스트, PR 리뷰, 이슈 연동 등 협업에 최적화된 도구들을 제공합니다.</p>
 </li>
 <li>
-<p><strong>koco는 기능 브랜치 → deve → main 순의 브랜치 전략</strong>을 사용하고 있으며,</p>
+<p><strong>koco는 기능 브랜치 → dev → main 순의 브랜치 전략</strong>을 사용하고 있으며,</p>
 <p>GitHub 플랫폼을 통해 PR 기반 리뷰와 병합이 가능하기 때문에, SVN보다 GitHub가 훨씬 더 자연스러운 선택입니다.</p>
 </li>
 </ol>
