@@ -2,4 +2,4 @@
 
 [BigBang](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Big-Bang)
 [CI](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/CI)
-[CD]https://github.com/100-hours-a-week/21-iceT-wiki/wiki/CD
+[CD](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/CD)
