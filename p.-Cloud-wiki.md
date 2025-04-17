@@ -395,14 +395,13 @@ Bitbucket Pipelines | Bitbucket 연동 가능 | 기능 제약, 설정 유연성 
 feature/* | PR 생성 시 | Lint, Unit Test
 develop | Push or PR 생성 시 | Lint, Unit Test, Integration Test
 main | Merge or Push 시 | Lint, 모든 테스트, Build, Artifact 저장
-
+ <h3>파이프라인 단계별 구성</h3>
 <h3>1. <strong>Checkout 단계</strong></h3>
 <ul>
 <li>목적: GitHub 저장소에서 코드 체크아웃</li>
 <li>사용 액션:</li>
 </ul>
-<pre><code class="language-yaml">yaml
-복사편집
+<pre><code class="language-yaml">
 - name: Checkout repository
   uses: actions/checkout@v3
 
@@ -414,8 +413,8 @@ main | Merge or Push 시 | Lint, 모든 테스트, Build, Artifact 저장
 <li>도구: Prettier</li>
 <li>명령어:</li>
 </ul>
-<pre><code class="language-yaml">yaml
-복사편집
+<pre><code class="language-yaml">
+
 - name: Run Prettier check (Frontend)
   run: npm run format:check
 
@@ -425,15 +424,15 @@ main | Merge or Push 시 | Lint, 모든 테스트, Build, Artifact 저장
 <li>도구: Checkstyle 또는 Prettier for Java</li>
 <li>명령어 예시:</li>
 </ul>
-<pre><code class="language-yaml">yaml
-복사편집
+<pre><code class="language-yaml">
+
 - name: Run Java format check (Backend)
   run: prettier --check &quot;src/**/*.java&quot;
 
 </code></pre>
 <p>※ 또는 Checkstyle을 사용한 경우:</p>
-<pre><code class="language-yaml">yaml
-복사편집
+<pre><code class="language-yaml">
+
 - name: Run Checkstyle (Backend)
   run: ./gradlew checkstyleMain checkstyleTest
 
@@ -443,8 +442,8 @@ main | Merge or Push 시 | Lint, 모든 테스트, Build, Artifact 저장
 <li>도구: flake8</li>
 <li>명령어:</li>
 </ul>
-<pre><code class="language-yaml">yaml
-복사편집
+<pre><code class="language-yaml">
+
 - name: Run flake8 (AI Server)
   run: flake8 app
 
@@ -460,8 +459,8 @@ AI 서버 | pytest (pytest tests/unit) | pytest + requests (pytest tests/integra
 
 
 <h3>프론트엔드 (React)</h3>
-<pre><code class="language-yaml">yaml
-복사편집
+<pre><code class="language-yaml">
+
 - name: Run unit tests (Frontend)
   run: npm run test:unit
 
@@ -471,16 +470,14 @@ AI 서버 | pytest (pytest tests/unit) | pytest + requests (pytest tests/integra
 
 </code></pre>
 <h3>백엔드 (Spring Boot)</h3>
-<pre><code class="language-yaml">yaml
-복사편집
+<pre><code class="language-yaml">
 - name: Run unit &amp; integration tests (Backend)
   run: ./gradlew test
 
 </code></pre>
 <p>※ Spring 환경에서 통합 테스트는 <code>@SpringBootTest</code> 등의 어노테이션으로 함께 실행됨</p>
 <h3>AI 서버 (FastAPI)</h3>
-<pre><code class="language-yaml">yaml
-복사편집
+<pre><code class="language-yaml">
 - name: Run unit tests (AI)
   run: pytest tests/unit
 
