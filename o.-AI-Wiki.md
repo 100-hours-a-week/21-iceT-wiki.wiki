@@ -1,4 +1,6 @@
-# 모델 API 설계
+# 단계 1 : 모델 API 설계
+[📄 구글 시트](https://docs.google.com/spreadsheets/d/1uEA8_2LwWLaQTDt9qcblt1EhOZf4KojJPD92JJ5MImc/edit?gid=1878554884#gid=1878554884)
+
 
 ### why
 백준 문제 해설 및 코드 피드백 기능을 포함한 AI 서비스를 개발하고 있으며, 이를 위해 외부에서 AI 모델을 안정적으로 호출할 수 있는 인터페이스가 필요함
@@ -12,7 +14,6 @@ API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 �
 ---
 
 ### 문제 해설
-
 엔드포인트 : `POST /generate/explanation`
 
 용도 : 문제 번호, 설명, 예제 입출력을 입력받아 해설 생성 및 반환
@@ -58,22 +59,6 @@ API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 �
   }
 }
 ```
-
-### 코드 피드백
-
-엔드포인트 : `POST /generate/feedback`
-
-```json
-{
-  "error": {
-    "code": "INTERNAL_SERVER_ERROR",
-    "message": "모델 추론 중 오류가 발생했습니다.",
-    "hint": "서버 로그를 확인하거나 모델 상태를 점검하세요."
-  },
-  "data": null
-}
-```
-
 
 # 모델 추론 성능 최적화
 
