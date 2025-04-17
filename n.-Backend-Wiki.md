@@ -1,5 +1,4 @@
-# 프로젝트 이름 Backend Wiki
-a
+# Koco Backend Wiki
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
 [Backend Repository](여기에_백엔드_레포_URL_삽입)
 
@@ -118,7 +117,8 @@ deploy |
 <br />
 
 ## ERD
-> https://www.erdcloud.com/d/6ZHEQbqMpvMisDEXZ
+1. [ERD](https://www.erdcloud.com/d/6ZHEQbqMpvMisDEXZ)
+2. [테이블 정의서](https://www.notion.so/winterx3/ERD-1d8d34160518808c91f5dceb719b86cc?pvs=4)
 
 <br />
 
