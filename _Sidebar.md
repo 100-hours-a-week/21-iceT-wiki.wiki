@@ -10,7 +10,7 @@
 <ul>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/m.-Frontend-Wiki">Frontend Wiki</a></li>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/n.-Backend-Wiki">Backend Wiki</a></li>
-  <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/o.-AI-Wiki">AI Wiki</a></li>
+  <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/AI-Wiki">AI Wiki</a></li>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/p.-Cloud-wiki">Cloud Wiki</a></li>
 </ul>
 
