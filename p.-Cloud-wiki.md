@@ -578,6 +578,9 @@ jobs:
         run: pytest tests/integration
 
 ```
+## CI 파이프라인 흐름도
+
+<img width="441" alt="image" src="https://github.com/user-attachments/assets/c118f998-ae1c-4f36-aa29-be95065fca4d" />
 
 ---
 
