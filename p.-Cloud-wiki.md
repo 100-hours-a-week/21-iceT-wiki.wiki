@@ -76,7 +76,7 @@
     <tr>
       <td>트래픽 집중 시 리소스 경쟁</td>
       <td>- 자원 경합 발생</td>
-      <td>- GCP e2-medium 기준: vCPU 2개, 메모리 4GB<br><br>- Spring Boot와 FastAPI 모두 JVM/Python 런타임 사용 → 메모리 사용량 증가<br><br>- 예상 부하: React 정적 파일 요청 + API 요청 병행 시, CPU 사용률 90% 이상 도달 가능성 → 요청 지연 / DB 응답 지연 발생</td>
+      <td>- GCP n2-standard 기준: vCPU 2개, 메모리 8GB<br><br>- Spring Boot와 FastAPI 모두 JVM/Python 런타임 사용 → 메모리 사용량 증가<br><br>- 예상 부하: React 정적 파일 요청 + API 요청 병행 시, CPU 사용률 90% 이상 도달 가능성 → 요청 지연 / DB 응답 지연 발생</td>
     </tr>
     <tr>
       <td>장애 전파 범위</td>
