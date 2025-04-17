@@ -467,94 +467,131 @@ Bitbucket Pipelines | Bitbucket 연동 가능 | 기능 제약, 설정 유연성 
 feature/* | PR 생성 시 | Lint, Unit Test
 develop | Push or PR 생성 시 | Lint, Unit Test, Integration Test
 main | Merge or Push 시 | Lint, 모든 테스트, Build, Artifact 저장
- <h3>파이프라인 단계별 구성</h3>
-<h3>1. <strong>Checkout 단계</strong></h3>
-<ul>
-<li>목적: GitHub 저장소에서 코드 체크아웃</li>
-<li>사용 액션:</li>
-</ul>
-<pre><code class="language-yaml">
-- name: Checkout repository
-  uses: actions/checkout@v3
-
-</code></pre>
-<hr>
-<h3>2. <strong>정적 분석 단계 (Lint)</strong></h3>
-<h3>프론트엔드 (React)</h3>
-<ul>
-<li>도구: Prettier</li>
-<li>명령어:</li>
-</ul>
-<pre><code class="language-yaml">
-
-- name: Run Prettier check (Frontend)
-  run: npm run format:check
-
-</code></pre>
-<h3>백엔드 (Spring Boot)</h3>
-<ul>
-<li>도구: Checkstyle 또는 Prettier for Java</li>
-<li>명령어 예시:</li>
-</ul>
-<pre><code class="language-yaml">
-
-- name: Run Java format check (Backend)
-  run: prettier --check &quot;src/**/*.java&quot;
-
-</code></pre>
-<p>※ 또는 Checkstyle을 사용한 경우:</p>
-<pre><code class="language-yaml">
-
-- name: Run Checkstyle (Backend)
-  run: ./gradlew checkstyleMain checkstyleTest
-
-</code></pre>
-<h3>AI 서버 (FastAPI)</h3>
-<ul>
-<li>도구: flake8</li>
-<li>명령어:</li>
-</ul>
-<pre><code class="language-yaml">
-
-- name: Run flake8 (AI Server)
-  run: flake8 app
-
-</code></pre>
-<hr>
-<h3>3. <strong>테스트 단계</strong></h3>
-
-모듈 | 단위 테스트 | 통합 테스트
--- | -- | --
-프론트엔드 | Jest (npm run test:unit) | Cypress (npm run test:e2e) (선택)
-백엔드 | JUnit5 (./gradlew test) | Spring 통합 테스트 포함됨
-AI 서버 | pytest (pytest tests/unit) | pytest + requests (pytest tests/integration)
 
 
-<h3>프론트엔드 (React)</h3>
-<pre><code class="language-yaml">
+## 파이프라인 주요 흐름
 
-- name: Run unit tests (Frontend)
-  run: npm run test:unit
+1. **Checkout**: GitHub 저장소 코드 가져오기
+2. **정적 분석(Lint)**:
+    - FE: Prettier
+    - BE: Checkstyle
+    - AI: flake8
+3. **단위 테스트(Unit Test)**:
+    - FE: Jest
+    - BE: JUnit5
+    - AI: pytest
+4. **(선택) 통합 테스트(Integration Test)**:
+    - FE: Cypress (옵션)
+    - BE: Spring 환경 통합
+    - AI: pytest (API 통합 테스트)
+5. **커버리지 측정 목표** (선택):
+    - FE, BE, AI 모두 80% 이상 권장
+6. **결과 활용**:
+    - 빌드 성공/실패 여부 GitHub Checks로 확인
+    - 실패 시 Slack이나 Email로 알림 가능 (옵션 설정)
+    - README에 빌드 상태 배지 표시
 
-# 선택적으로 포함 (Cypress를 사용하는 경우)
-- name: Run E2E tests (Frontend)
-  run: npm run test:e2e
+---
 
-</code></pre>
-<h3>백엔드 (Spring Boot)</h3>
-<pre><code class="language-yaml">
-- name: Run unit &amp; integration tests (Backend)
-  run: ./gradlew test
+## `.github/workflows/ci.yml` 주요 구조
 
-</code></pre>
-<p>※ Spring 환경에서 통합 테스트는 <code>@SpringBootTest</code> 등의 어노테이션으로 함께 실행됨</p>
-<h3>AI 서버 (FastAPI)</h3>
-<pre><code class="language-yaml">
-- name: Run unit tests (AI)
-  run: pytest tests/unit
+```yaml
+name: CI Pipeline
 
-- name: Run integration tests (AI)
-  run: pytest tests/integration
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
 
-</code></pre>
-<!-- notionvc: 0d382e2e-6f95-4d5e-9236-b0020ae6d47c -->
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+
+      - name: Set up Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      # Install dependencies
+      - name: Install Frontend dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Install Backend dependencies
+        working-directory: ./backend
+        run: ./gradlew dependencies
+
+      - name: Install AI server dependencies
+        working-directory: ./ai-server
+        run: pip install -r requirements.txt
+
+      # Lint
+      - name: Run Frontend Lint (Prettier)
+        working-directory: ./frontend
+        run: npm run format:check
+
+      - name: Run Backend Lint (Checkstyle)
+        working-directory: ./backend
+        run: ./gradlew checkstyleMain checkstyleTest
+
+      - name: Run AI server Lint (flake8)
+        working-directory: ./ai-server
+        run: flake8 app
+
+      # Test
+      - name: Run Frontend Unit Test (Jest)
+        working-directory: ./frontend
+        run: npm run test:unit
+
+      - name: Run Backend Unit Test (JUnit5)
+        working-directory: ./backend
+        run: ./gradlew test
+
+      - name: Run AI server Unit Test (pytest)
+        working-directory: ./ai-server
+        run: pytest tests/unit
+
+      # Optional: E2E Test
+      - name: Run Frontend E2E Test (Cypress)
+        if: success()
+        working-directory: ./frontend
+        run: npm run test:e2e
+
+      - name: Run AI server Integration Test (pytest requests)
+        working-directory: ./ai-server
+        run: pytest tests/integration
+
+```
+
+---
+
+## 빌드 성공 조건
+
+- 모든 **Lint**가 통과해야 함
+- 모든 **Unit Test**가 통과해야 함
+- 통합 테스트(E2E)는 선택사항이지만, 실패 시 주의 필요
+- 테스트 커버리지(80% 이상)가 만족되지 않으면 알림 설정 가능
+
+---
+
+## CI 결과 활용 방안
+
+- GitHub Actions에서 빌드/테스트 결과를 PR에 자동 코멘트
+- 실패할 경우 Slack Webhook, Email 등을 통해 담당자에게 즉시 알림 가능
+- **[README.md](http://readme.md/)** 파일에 빌드 상태 배지를 표시하여 외부에서도 품질 상태를 확인할 수 있음
