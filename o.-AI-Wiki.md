@@ -1,24 +1,24 @@
-# 단계 1 : 모델 API 설계
-[📄 구글 시트](https://docs.google.com/spreadsheets/d/1uEA8_2LwWLaQTDt9qcblt1EhOZf4KojJPD92JJ5MImc/edit?gid=1878554884#gid=1878554884)
+# 모델 API 설계
 
+## 1. 엔드포인트 목록 및 기능 설명
 
-### why
-백준 문제 해설 및 코드 피드백 기능을 포함한 AI 서비스를 개발하고 있으며, 이를 위해 외부에서 AI 모델을 안정적으로 호출할 수 있는 인터페이스가 필요함
+| 기능 | Method | Endpoint | 설명 |
+|------|--------|-----------|------|
+| 문제 해설 생성 | `POST` | `/api/v1/solution` | 백준 문제 정보를 받아 언어별 해설 생성 |
+| 코드 피드백 시작 | `POST` | `/api/v2/feedback/start` | 사용자 코드 기반 피드백 세션 시작 |
+| 코드 피드백 답변 | `POST` | `/api/v2/feedback/answer` | 사용자 질문에 챗봇이 피드백 제공 |
+| 면접 질문 시작 | `POST` | `/api/v2/interview/start` | 사용자 코드 기반 면접 세션 시작 |
+| 면접 질문 답변 | `POST` | `/api/v2/interview/answer` | 사용자 답변에 챗봇이 피드백 및 추가 질문 제공 |
+| 면접 종료 | `POST` | `/api/v2/interview/end` | 면접 세션 종료 및 최종 평가 |
+| 유저 군집화 | `POST` | `/api/v3/cluster` | 사용자를 푼 문제 리스트 기반으로 군집화 |
+| 추천 문제 제공 | `POST` | `/api/v4/recommendation` | 사용자 군집 및 푼 문제를 기반으로 문제 추천 |
 
-잘 정의된 모델 API는 문제 해설/코드 피드백 기능을 FastAPI 백엔드와 프론트엔드/외부 클라이언트가 효율적으로 연동할 수 있도록 하며, 모델 로직과 서비스 로직을 분리하여 유지보수성과 확장성을 높임
+## 2. API 요청/응답 예시
 
-API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 코드에 모델 호출/후처리 로직이 얽히고, 문제 유형별 응답 형식 관리나 다국어 대응 등이 어려움
+#### `/api/v1/solution`
 
-따라서 표준화된 API를 먼저 설계하는 것은 향후 확장성과 협업을 위해 필수적임
+- Request
 
----
-
-### 문제 해설
-엔드포인트 : `POST /generate/explanation`
-
-용도 : 문제 번호, 설명, 예제 입출력을 입력받아 해설 생성 및 반환
-
-요청 본문
 ```json
 {
   "problem_number": 1000,
@@ -29,16 +29,211 @@ API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 �
   "language": "python"
 }
 ```
-응답 예시 성공 (200 OK)
+
+- Response
+
 ```json
 {
   "language": "python",
-  "solution_code": "a, b = map(int, input().split())\nprint(a + b)",
-  "algorithm": "단순한 수 입력 및 합 계산",
-  "data_structure": "없음"
+  "problem_check": {
+    "problem_description": "A와 B가 주어지고 두 수의 합을 구해야 합니다.",
+    "algorithm": "단순한 수 입력 및 합 계산을 하는 구현 문제입니다."
+  },
+  "problem_solving": "+연산자를 사용해서 해결합니다.",
+  "solution_code": "a, b = map(int, input().split())\nprint(a + b)"
 }
 ```
-실패 (400 Bad Request)
+
+#### `/api/v2/feedback/start`
+
+- Request
+
+```json
+{
+  "user_id": "abc123",
+  "problem": {
+    "problem_number": 1040,
+    "title": "가격표",
+    "description": "가격표 중 가장 비싼 물품과 가장 저렴한 물품 찾기",
+    "input_example": "2000 3000 5000 1000",
+    "output_example": "5000 1000",
+  }
+  "user_code": "N = int(input())\nname = []\nprice = []\nfor _ in range(N):\nS, P = input().split()..."
+}
+```
+
+- Response
+
+```json
+{
+  "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456",
+  "title": "정렬 알고리즘 개선 피드백",
+  "message": "사용하신 sorted 함수는 기본적인 정렬에는 적절하지만...",
+  "timestamp": "2025-04-16T18:25:00"
+}
+```
+
+
+#### `/api/v2/feedback/answer`
+
+- Request
+
+```json
+{
+  "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456",
+  "content": "이 코드의 시간복잡도는 어떻게 되나요?"
+}
+```
+
+- Response
+
+```json
+{
+  "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456",
+  "message": "해당 코드에서 sorted 함수는 Timsort 알고리즘을 기반으로 하며, 평균 시간 복잡도는 O(n log n)입니다.",
+  "timestamp": "2025-04-16T19:30:00"
+}
+```
+
+
+#### `/api/v2/interview/start`
+
+- Request
+
+```json
+{
+  "user_id": "abc123",
+  "problem": {
+    "problem_number": 1040,
+    "title": "가격표",
+    "description": "가격표 중 가장 비싼 물품과 가장 저렴한 물품 찾기",
+    "input_example": "2000 3000 5000 1000",
+    "output_example": "5000 1000",
+  }
+  "user_code": "N = int(input())\nname = []\nprice = []\nfor _ in range(N):\nS, P = input().split()..."
+}
+```
+
+- Response
+
+```json
+{
+  "question_id": 1
+  "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456",
+  "title": "정렬 문제 모의 면접",
+  "question_message": "이 코드의 시간복잡도를 설명해주세요.",
+  "timestamp": "2025-04-16T18:25:00"
+}
+```
+
+
+#### `/api/v2/interview/answer`
+
+- Request
+
+```json
+{
+  "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456",
+  "answer_message": "O(1)입니다. 입력값이 고정이기 때문입니다.",
+  "question_id": 1
+}
+```
+
+- Response
+
+```json
+{
+  "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456",
+  "feedback": {
+    "question_id": 1,
+    "feedback_message": "정확합니다! 입력 크기에 따라 실행 시간이 변하지 않으므로 O(1)입니다.",
+  "next_question": {
+    "question_id": 2
+    "question_message": "이 코드에서 개선 가능한 부분이 있다면 설명해주세요."
+  }
+}
+```
+
+
+#### `/api/v2/interview/end`
+
+- Request
+
+```json
+{
+  "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456"
+}
+```
+
+- Response
+
+```json
+{
+  "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456",  
+  "message": "이번 면접 결과를 알려드리겠습니다. 총 평가로는 ..."
+}
+```
+
+
+#### `/api/v3/cluster`
+
+- Request
+
+```json
+{
+  "user_id": "abc123",
+  "solved_problems": [1000, 1040, 10866, 11723],
+  "language": "python"
+}
+```
+
+- Response
+
+```json
+{
+  "user_id": "abc123",
+  "cluster_id": 3,
+  "cluster_label": "초급 구현 위주 학습자"
+}
+```
+
+#### `/api/v4/recommendation`
+
+- Request
+
+```json
+{
+  "user_id": "abc123",
+  "cluster_label": "초급 구현 위주 학습자"
+  "solved_problems": [1000, 1040, 10866, 11723]
+}
+```
+
+- Response
+
+```json
+{
+  "user_id": "abc123",
+  "recommended_problems": [
+    {
+      "problem_number": 1920,
+      "title": "수 찾기",
+      "tier": "Silver IV"
+    },
+    {
+      "problem_number": 11724,
+      "title": "연결 요소의 개수",
+      "tier": "Silver II"
+    }
+  ]
+}
+```
+
+
+### 공통 에러 응답 예시
+
+- 400 Bad Request
+
 ```json
 {
   "error": {
@@ -49,7 +244,8 @@ API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 �
 }
 ```
 
-실패 (500 Bad Request)
+- 500 Internal Server Error
+
 ```json
 {
   "error": {
@@ -60,13 +256,175 @@ API 명세 없이 GPT 모델을 직접 호출하거나 내재하면 서비스 �
 }
 ```
 
-# 모델 추론 성능 최적화
+## 3. 입력/출력 스키마
 
-### why
+#### 공통 입력 스키마
 
-초기 통합된 모델은 기능을 만족하더라도, 추론(latency) 지연이나 과도한 자원 소모로 실제 서비스에 부담을 줄 수 있다. 
+```python
+from pydantic import BaseModel, Field, HttpUrl
+from typing import List, Dict, Optional, Literal
+from datetime import datetime
 
-초기에 OpenAI GPT API를 통해 빠르게 기능 구현 및 테스트를 해도, 실제 사용자가 늘어나고 트래픽이 증가하면 응답 지연, API비용, 보안 문제 등이 생긴다.
+# 문제 해설 요청
+class SolutionRequest(BaseModel):
+    problem_number: int
+    title: str
+    description: str
+    input_example: str
+    output_example: str
+    language: str
 
-따라서 비용이 낮고, 속도가 예측 가능하며, 보안도 내부에서 통제할 수 있는 구조를 만들기 위해 로컬 모델을 사용한 후 안정적이고 효율적인 최적화 기법을 적용해야 한다.
+# 코드 피드백 / 면접 요청에서 사용하는 문제 정보
+class ProblemInfo(BaseModel):
+    problem_number: int
+    title: str
+    description: str
+    input_example: str
+    output_example: str
+
+# 코드 피드백 세션 시작 요청
+class FeedbackStartRequest(BaseModel):
+    user_id: str
+    problem: ProblemInfo
+    user_code: str
+
+# 코드 피드백 질문 응답
+class FeedbackAnswerRequest(BaseModel):
+    session_id: str
+    content: str
+
+# 면접 시작 요청
+class InterviewStartRequest(BaseModel):
+    user_id: str
+    problem: ProblemInfo
+    user_code: str
+
+# 면접 질문 응답
+class InterviewAnswerRequest(BaseModel):
+    session_id: str
+    answer_message: str
+    question_id: int
+
+# 면접 종료 요청
+class InterviewEndRequest(BaseModel):
+    session_id: str
+
+# 유저 군집화 요청
+class UserClusterRequest(BaseModel):
+    user_id: str
+    solved_problems: List[int]
+    language: Optional[str] = None
+
+# 추천 문제 요청
+class RecommendationRequest(BaseModel):
+    user_id: str
+    cluster_label: str
+    solved_problems: List[int]
+```
+
+#### 공통 출력 스키마
+
+```python
+# 공통 응답
+class BaseResponse(BaseModel):
+    message: str
+    data: Optional[dict] = None
+
+# 문제 해설 응답
+class SolutionResponse(BaseModel):
+    language: str
+    problem_check: Dict[str, str]  # {"problem_description": ..., "algorithm": ...}
+    problem_solving: str
+    solution_code: str
+
+# 피드백 세션 시작 응답
+class FeedbackStartResponse(BaseModel):
+    session_id: str
+    title: str
+    message: str
+    timestamp: datetime
+
+# 피드백 질문 응답 결과
+class FeedbackAnswerResponse(BaseModel):
+    session_id: str
+    message: str
+    timestamp: datetime
+
+# 면접 질문 응답
+class InterviewStartResponse(BaseModel):
+    question_id: int
+    session_id: str
+    title: str
+    question_message: str
+    timestamp: datetime
+
+class InterviewAnswerResponse(BaseModel):
+    session_id: str
+    feedback: Dict[str, str]  # {"question_id": int, "feedback_message": ...}
+    next_question: Optional[Dict[str, str]]  # {"question_id": int, "question_message": ...}
+
+class InterviewEndResponse(BaseModel):
+    session_id: str
+    message: str
+
+# 유저 군집화 응답
+class UserClusterResponse(BaseModel):
+    user_id: str
+    cluster_id: int
+    cluster_label: str
+
+# 추천 문제 응답
+class RecommendedProblem(BaseModel):
+    problem_number: int
+    title: str
+    tier: str
+
+class RecommendationResponse(BaseModel):
+    user_id: str
+    recommended_problems: List[RecommendedProblem]
+```
+
+#### 예외 응답 스키마
+
+```python
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+    hint: Optional[str] = None
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
+```
+
+### 4. 서비스 구조에서의 역할 및 연동 관계
+
+```
+(Client)
+   │
+   ▼
+[FastAPI Endpoint] ──> [Controller] ──> [Service Logic]
+                                      │
+                                      ├─> Solution Generation
+                                      ├─> Feedback Generation
+                                      ├─> Interview Questions
+                                      ├─> User Clustering
+                                      └─> Problem Recommendation
+
+                      ↕               ↕
+                 [core/model]    [core/database]
+```
+
+### 공통 데이터 흐름
+
+- 사용자가 문제 정보, 코드 등을 입력
+- Controller가 요청 수신 후 Service Logic으로 전달
+- Service Logic이 AI 모델을 호출하여 결과 생성
+- 결과를 Controller가 JSON 응답으로 반환
+
+### 공통 에러 응답
+
+| Status | message                  | data 예시 |
+|--------|--------------------------|-----------|
+| 400    | "invalid_request"         | null      |
+| 500    | "internal_server_error"  | null      |
 
