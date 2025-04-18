@@ -8,7 +8,7 @@
 
 ## 모델 검토
 
-- [모델 검토 및 비교 과제]()
+- [모델 검토 및 비교 과제](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/AI-%EB%AA%A8%EB%8D%B8-%EA%B2%80%ED%86%A0-%EB%B0%8F-%EB%B9%84%EA%B5%90)
 
 ## 아키텍처
 
