@@ -17,6 +17,8 @@
 
 #### `/api/v1/solution`
 
+백준 문제 정보를 바탕으로 언어별 해설 생성
+
 - Request
 
 ```json
@@ -45,6 +47,8 @@
 ```
 
 #### `/api/v2/feedback/start`
+
+백준 문제와 코드를 보내 세션 시작, 이후 챗봇이 해당 코드를 바탕으로 피드백 시작
 
 - Request
 
@@ -76,6 +80,8 @@
 
 #### `/api/v2/feedback/answer`
 
+유저가 질문하면 챗봇이 답변
+
 - Request
 
 ```json
@@ -97,6 +103,8 @@
 
 
 #### `/api/v2/interview/start`
+
+백준 문제와 코드를 보내 세션 시작, 이후 챗봇이 해당 코드를 바탕으로 면접 시작
 
 - Request
 
@@ -129,6 +137,8 @@
 
 #### `/api/v2/interview/answer`
 
+유저가 질문에 답변하면 챗봇이 피드백과 다음 질문 제공
+
 - Request
 
 ```json
@@ -157,6 +167,8 @@
 
 #### `/api/v2/interview/end`
 
+종료버튼 클릭 시 최종 평가 및 면접 종료
+
 - Request
 
 ```json
@@ -176,6 +188,8 @@
 
 
 #### `/api/v3/cluster`
+
+사용자 아이디와 푼 문제 번호 리스트를 바탕으로 유저 군집화
 
 - Request
 
@@ -198,6 +212,8 @@
 ```
 
 #### `/api/v4/recommendation`
+
+사용자 아이디와 푼 문제 번호 리스트, 유저가 속한 군집을 바탕으로 문제 추천
 
 - Request
 
