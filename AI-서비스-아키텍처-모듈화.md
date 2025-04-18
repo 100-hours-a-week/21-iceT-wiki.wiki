@@ -1,190 +1,170 @@
 ## 1. 아키텍처 구조
 ```
 app/
-├── main.py
-├── api/
+├── main.py                
+├── config.py            
+│
+├── routers/               
 │   └── v1/
-│       ├── endpoints/
-│       │   ├── solution_router.py
-│       │   ├── feedback_router.py
-│       │   ├── interview_router.py
-│       │   ├── cluster_router.py
-│       │   └── recommendation_router.py
-│       └── controllers/
-│           ├── solution_controller.py
-│           ├── feedback_controller.py
-│           ├── interview_controller.py
-│           ├── cluster_controller.py
-│           └── recommendation_controller.py
-├── services/
-│   ├── solution_service.py
-│   ├── feedback_service.py
-│   ├── interview_service.py
-│   ├── cluster_service.py
-│   └── recommendation_service.py
-├── orchestrators/
-│   ├── solution_orchestrator.py
-│   ├── feedback_orchestrator.py
-│   └── interview_orchestrator.py
-├── model_servers/
-│   ├── gpt_model.py
-│   ├── exaone_model.py
-│   └── analysis_model.py
-├── core/
-│   ├── prompt_templates/
-│   │   ├── solution_prompt.py
-│   │   ├── feedback_prompt.py
-│   │   └── interview_prompt.py
-│   ├── session.py
-│   ├── database.py
-│   └── cache.py
-├── schemas/
-│   ├── solution_schema.py
-│   ├── feedback_schema.py
-│   ├── interview_schema.py
-│   ├── cluster_schema.py
-│   └── recommendation_schema.py
-└── utils/
-    ├── code_validator.py
-    ├── logger.py
-    └── error_handler.py
+│       ├── solution.py           # /api/v1/solution
+│       ├── feedback.py           # /api/v1/feedback
+│       ├── interview.py          # /api/v1/interview
+│       ├── cluster.py            # /api/v1/cluster
+│       └── recommendation.py     # /api/v1/recommendation
+│
+├── services/             
+│   ├── solution.py
+│   ├── feedback.py
+│   ├── interview.py
+│   ├── cluster.py
+│   └── recommendation.py
+│
+├── adapters/              
+│   ├── hf_client.py     
+│   ├── database.py       
+│   └── redis_cache.py    
+│
+├── schemas/               
+│   ├── solution.py
+│   ├── feedback.py
+│   ├── interview.py
+│   ├── cluster.py
+│   └── recommendation.py
+│
+├── core/                 
+│   ├── prompt_templates.py
+│   ├── logger.py
+│   └── error_handler.py
+│
+├── workers/               
+│   └── tasks.py
+│
+├── tests/                 
+└── Dockerfile             
 ```
 
 ## 2. 각 모듈의 책임과 기능
+
 | 모듈 경로 | 역할 | 상세 기능 |
 |-----------|------|-----------|
-| `api/v1/endpoints/` | API 엔드포인트 정의 | FastAPI 라우팅 정의, 요청 URL 분배 |
-| `api/v1/controllers/` | 요청 검증 및 서비스 연결 | 입력값 검증, Pydantic 스키마 사용, service 호출 |
-| `services/` | 비즈니스 로직 처리 | 문제 해설, 코드 피드백, 면접 흐름, 군집화, 추천 문제 생성 등 핵심 로직 처리 |
-| `orchestrators/` | 모델 추론 흐름 조정 | 프롬프트 구성, 모델 선택, 세션 상태 확인, 전/후처리 |
-| `model_servers/` | LLM 호출 캡슐화 | GPT-4, Exaone 등 실제 모델에 대한 API 연동 추상화 |
-| `core/prompt_templates/` | 프롬프트 템플릿 정의 | 기능별 프롬프트 구조 정의 및 버전 관리 (해설, 피드백, 면접 등) |
-| `core/session.py` | 세션 상태 관리 | 피드백/면접 흐름 중 질문, 응답, 타이밍 등 대화 상태 유지 |
-| `core/database.py` | DB 연동 | 사용자 정보, 풀이 이력, 세션 기록 등 저장 및 조회 기능 |
-| `core/cache.py` | 캐시 유틸 | Redis 등을 활용한 GPT 응답 캐싱, 임시 결과 저장 |
-| `schemas/` | 요청/응답 모델 정의 | 모든 API 입력/출력 구조 정의 (Pydantic 기반) |
-| `utils/code_validator.py` | 코드 분석 도우미 | 정적 코드 분석, 문법 오류 사전 검증 등 |
-| `utils/logger.py` | 로깅 처리 | 시스템 이벤트, 추론 결과, 에러 로그 출력 |
-| `utils/error_handler.py` | 에러 처리 유틸 | 공통 예외 처리 및 HTTP 예외 응답 통일 |
+| `main.py` | 애플리케이션 부트스트랩 | FastAPI 인스턴스 생성, 환경 설정 로드, `adapters.hf_client.load_model()` 실행 후 `app.state`에 모델 주입, 라우터 마운트 |
+| `config.py` | 전역 설정 관리 | Pydantic `BaseSettings` 기반 환경변수 로드(HF 모델 경로·토큰, DB URL, Redis URL 등) |
+| `routers/v1/` | API 엔드포인트 정의 | 각 도메인(solution / feedback / interview / cluster / recommendation)의 FastAPI `APIRouter` 선언 및 URL 분배 |
+| &nbsp;&nbsp;`routers/v1/solution.py` | 문제 해설 API | `POST /api/v1/solution` 엔드포인트, 요청 검증·서비스 호출 |
+| &nbsp;&nbsp;`routers/v1/feedback.py` | 코드 피드백 API | `POST /api/v1/feedback/*` 엔드포인트(세션 시작·질문 응답 등) |
+| &nbsp;&nbsp;`routers/v1/interview.py` | 모의 면접 API | 면접 세션 시작·답변·종료 엔드포인트 |
+| &nbsp;&nbsp;`routers/v1/cluster.py` | 유저 군집화 API | `POST /api/v1/cluster` |
+| &nbsp;&nbsp;`routers/v1/recommendation.py` | 문제 추천 API | `POST /api/v1/recommendation` |
+| `services/` | 비즈니스 로직 계층 | 입력 데이터를 가공→프롬프트 생성→모델 호출→후처리까지 핵심 로직 수행 |
+| &nbsp;&nbsp;`services/solution.py` | 문제 해설 로직 | 설명/코드/알고리즘 요약 생성 |
+| &nbsp;&nbsp;`services/feedback.py` | 코드 피드백 로직 | 정적 분석 + GPT 평가 질문 흐름 관리 |
+| &nbsp;&nbsp;`services/interview.py` | 면접 흐름 로직 | 질문 시나리오, 답변 평가, 다음 질문 생성 |
+| &nbsp;&nbsp;`services/cluster.py` | 군집화 로직 | 사용자의 풀이 패턴 기반 K‑means 등 실행 |
+| &nbsp;&nbsp;`services/recommendation.py` | 추천 로직 | 군집 태그 + 미해결 문제 기반 문제 리스트 산출 |
+| `adapters/` | 외부 의존성 래퍼 | DB, 캐시, Hugging Face 모델 등 시스템 경계 모듈화 |
+| &nbsp;&nbsp;`adapters/hf_client.py` | LLM 클라이언트 | Qwen 모델·토크나이저 로드, `generate()` 헬퍼, 프롬프트·Sampling 파라미터 캡슐화 |
+| &nbsp;&nbsp;`adapters/database.py` | DB 액세스 | SQLModel / SQLAlchemy 세션 생성, CRUD 헬퍼 |
+| &nbsp;&nbsp;`adapters/redis_cache.py` | 캐시 레이어 | Redis 연결, 응답 캐싱·TTL 관리 |
+| `schemas/` | 요청·응답 스키마 | Pydantic 모델로 API 계약 명세(입력 검증·OpenAPI 생성) |
+| `core/prompt_templates.py` | 프롬프트 템플릿 | 해설·피드백·면접 등 기능별 템플릿 문자열과 버전 관리 |
+| `core/logger.py` | 로깅 설정 | `logging.config.dictConfig` 설정, JSON 로그 포맷 정의 |
+| `core/error_handler.py` | 글로벌 예외 처리 | 커스텀 Exception → FastAPI `HTTPException` 매핑, 에러 응답 통일 |
+| `workers/` *(선택)* | 비동기 태스크 | Celery /RQ 워커용 모듈, 장시간 추론·배치 작업 오프로드 |
+| `tests/` | 테스트 코드 | pytest 단위/통합 테스트, API 스키마 회귀 테스트 |
+| `Dockerfile` | 컨테이너 정의 | Python 3.11 Slim + FastAPI + Transformers 설치, `uvicorn` 실행 스크립트 지정 |
 
 
-## 3. 모듈 간 인터페이스 설계 내용
-#### 기본 통신 방식
+## 3. 모듈 간 인터페이스 설계 (단일 FastAPI + 로컬 Qwen 7B 모델 구조)
+
+### 3‑1. 기본 통신 흐름
 
 | 구간 | 방식 | 설명 |
 |------|------|------|
-| `Client ↔ FastAPI Router` | HTTP REST API (JSON) | 프론트엔드와 FastAPI는 REST 방식으로 통신 |
-| `Router ↔ Controller` | 함수 호출 | 요청 객체를 컨트롤러 함수로 전달 |
-| `Controller ↔ Service` | 함수 호출 | 검증된 요청 데이터를 서비스 로직으로 전달 |
-| `Service ↔ Orchestrator` | 함수 호출 | 도메인 흐름 내에서 모델 호출과 전후처리 수행 |
-| `Orchestrator ↔ Model Server` | 함수 호출 or 외부 API | GPT/Exaone 등은 내부 함수 혹은 외부 API 호출 |
-| `Orchestrator ↔ Cache/DB` | Redis/SQL 함수 호출 | 결과 캐시 저장, 세션 관리 등 |
+| **Client ↔ FastAPI Router** | HTTP REST (JSON) | 프론트엔드와 `/api/v1/*` 엔드포인트 간 통신 |
+| **Router ↔ Service** | 함수 호출 | 라우터에서 Pydantic 모델 검증 후 서비스 함수 호출 |
+| **Service ↔ HF Client** | 함수 호출 | `adapters.hf_client.generate(prompt)` 로 모델 추론 |
+| **Service ↔ Cache / DB** | 함수 호출 | `adapters.redis_cache` · `adapters.database` 로 결과 캐시·세션 관리 |
+| **Service ↔ Prompt Templates** | 함수 호출 | `core.prompt_templates` 에서 프롬프트 빌드 |
 
 ---
 
-#### 요청/응답 데이터 포맷
+### 3‑2. 요청/응답 데이터
 
-- 모든 외부 API는 `application/json` 기반
-- 내부 모듈 간 데이터는 Pydantic 모델 (`schemas/`) 사용
+- 외부 ↔ 서버: `application/json`  
+- 내부 모듈: Pydantic 객체 (`schemas/`)
 
-#### 예시: 문제 해설 요청
+---
 
-**1) Router → Controller**
+### 3‑3. 예시 — 문제 해설 플로우
 
 ```python
-@router.post("/solution")
-def create_solution(request: SolutionRequest):
-    return solution_controller.handle_solution(request)
+# routers/v1/solution.py
+@router.post("/solution", response_model=SolutionResponse)
+async def create_solution(req: SolutionRequest):
+    return await solution_service.generate_solution(req)
 ```
 
-**2) Controller → Service**
-
 ```python
-def handle_solution(request: SolutionRequest):
-    return solution_service.generate_solution(request)
-```
+# services/solution.py
+from adapters.hf_client import generate
+from core.prompt_templates import build_solution_prompt
+from adapters.redis_cache import get_or_set
 
-**3) Service → Orchestrator**
-
-```python
-def generate_solution(request):
-    return solution_orchestrator.run_solution_flow(request)
-```
-
-**4) Orchestrator → Model Server**
-
-```python
-def run_solution_flow(request):
-    prompt = build_solution_prompt(request)
-    result = gpt_model.call(prompt)
-    return parse_solution(result)
+async def generate_solution(req: SolutionRequest):
+    prompt = build_solution_prompt(req)
+    # 캐시 조회 → 미스면 모델 추론
+    output = await get_or_set(
+        key=f"solution:{req.problem_number}:{req.language}",
+        ttl=86400,
+        loader=lambda: generate(prompt, max_tokens=1024)
+    )
+    return parse_solution(output)
 ```
 
 ---
 
-#### 세션 기반 인터페이스 (피드백/면접)
+### 3‑4. 세션 기반 인터페이스 (피드백 / 면접)
 
-- `session_id`를 기준으로 대화 흐름 유지
-- `core/session.py`에서 상태 저장/로드
-- 예: 피드백 진행 중 질문 응답은 다음처럼 처리
-
-```python
-feedback_orchestrator.continue_feedback(session_id, user_input)
-→ 이전 질문 ID, 사용자 응답, 현재 상태를 세션에서 로드
-→ 모델 호출 → 피드백 및 다음 질문 생성
-```
+| 단계 | 처리 모듈 | 핵심 로직 |
+|------|-----------|-----------|
+| 세션 시작 | `feedback_service.start_session()` | 세션 UUID 발급 → Redis `HMSET` |
+| 질문/답변 | `feedback_service.continue_session()` | 이전 상태 로드 → 모델 호출 → 새로운 질문 / 피드백 생성 |
+| 종료 | `interview_service.end_session()` | 세션 결과 요약 → DB persist |
 
 ---
 
-#### 프롬프트 템플릿 구조
+### 3‑5. 인터페이스 표
 
-- `core/prompt_templates/*.py` 내 함수에서 **프롬프트 동적 생성**
-- `orchestrator`는 prompt와 model 호출을 분리하여 유지
-
-```python
-from core.prompt_templates.solution_prompt import build_prompt
-
-prompt = build_prompt(problem_data)
-response = gpt_model.call(prompt)
-```
+| 연결 모듈 | 호출 방식 | 입력 | 출력 |
+|-----------|-----------|------|------|
+| **Client → Router** | HTTP/JSON | `SolutionRequest` 등 | `SolutionResponse` 등 |
+| **Router → Service** | Python 함수 | Pydantic 객체 | Pydantic 또는 dict |
+| **Service → HF Client** | Python 함수 | Prompt str, Sampling params | LLM 응답 텍스트 |
+| **Service → Redis** | Python 함수 | key/value | 캐시 hit 또는 miss |
+| **Service → DB** | SQLAlchemy or SQLModel | ORM 객체 | commit 결과 |
 
 ---
 
-#### 인터페이스 표 정리
+## 4. 모듈화 기대 효과 (단일 서버 기준)
 
-| 연결 모듈 | 방식 | 요청 데이터 | 응답 데이터 |
-|-----------|------|-------------|-------------|
-| Client → Router | HTTP JSON | `SolutionRequest`, `FeedbackStartRequest` 등 | `SolutionResponse`, `FeedbackResponse` 등 |
-| Router → Controller | 함수 | Pydantic 객체 | dict 또는 Response 객체 |
-| Controller → Service | 함수 | 유효성 검증된 객체 | 도메인 처리 결과 |
-| Service → Orchestrator | 함수 | 문제 정보, 코드, 세션 ID 등 | 추론 결과 or 세션 응답 |
-| Orchestrator → Model | 내부 함수 or 외부 API | 완성된 Prompt 문자열 | GPT 응답 텍스트 or JSON |
-| Orchestrator → Cache | Redis | key/value 저장 및 조회 | 캐시된 응답 or None |
-| Orchestrator → DB | SQLAlchemy or ORM | 세션, 피드백 기록 저장 | 저장 결과 (commit 등) |
-
-
-## 4. 모듈화로 기대되는 효과
 | 항목 | 기대 효과 |
 |------|-----------|
-| **기능 단위 책임 분리** | 한 기능 수정 시 다른 기능에 영향 없음 |
-| **개발 병렬화 가능** | 해설, 피드백, 면접 기능을 각각 분담 가능 |
-| **모델 교체 유연성** | GPT → Exaone, DeepSeek 등 변경 시 model_server만 수정 |
-| **프롬프트 버전 관리** | 템플릿을 core에서 관리하여 실험/A-B 테스트 용이 |
-| **테스트/디버깅 편리** | controller, service, orchestrator 각각 단위 테스트 가능 |
-| **비용 최적화 가능** | 캐시 및 경량화 모델 연동으로 GPT 호출 비용 절감 |
-| **배포 분리 용이** | 모델 서버만 별도 GPU 서버로 빼는 구조로 확장 가능 |
+| **레이어 최소화** | 불필요한 Controller/Orchestrator 제거로 복잡도 감소 |
+| **테스트 간소화** | Router → Service 단위 테스트만 작성하면 핵심 로직 검증 가능 |
+| **성능 최적화** | LLM 추론과 API I/O를 한 프로세스로 처리 → IPC 오버헤드 없음 |
+| **모델 교체 유연성** | `adapters.hf_client`만 수정하면 Qwen ↔ Exaone 등 교체 가능 |
+| **비용 절감** | Redis 캐시 / 경량 Sampling 파라미터로 GPU 토큰 비용 절감 |
+| **단일 배포** | Docker 이미지 하나, `uvicorn --workers 1` 로 GPU 충돌 방지 |
 
+---
 
-## 5. 팀 서비스 시나리오에 부합하는 근거
-#### 시나리오 1: GPT 모델 교체
-- `solution_orchestrator.py`에서 `gpt_model.py` 대신 `exaone_model.py` 사용 설정만 변경
-- 다른 모듈은 전혀 영향받지 않음
+## 5. 팀 시나리오 적합성 근거
 
-#### 시나리오 2: 피드백 로직 개선
-- 질문/답변 방식이 변경되더라도 `feedback_orchestrator.py` 또는 프롬프트만 수정하면 됨
+| 시나리오 | 적용 지점 | 영향 범위 |
+|----------|-----------|-----------|
+| **A. 모델 교체 (Exaone → Qwen)** | `adapters/hf_client.py` | Service, Router는 무변경 |
+| **B. 피드백 로직 개선** | `services/feedback.py`, `prompt_templates` | 세션 및 DB 무변경 |
+| **C. 면접 branching 도입** | `services/interview.py` | Router, HF Client 무변경 |
+| **D. 군집화 알고리즘 교체** | `services/cluster.py` | 추천 서비스는 그대로 유지 |
 
-#### 시나리오 3: 면접 세션 중 branching 흐름 도입
-- `interview_orchestrator.py` 내 세션 상태 기반 분기 처리만 추가
-
-#### 시나리오 4: 유저 군집화 알고리즘 교체
-- `cluster_service.py`만 교체하고, 추천 흐름은 그대로 유지
+> 이로써 **단일 FastAPI 서버** 안에서 MSA 설계 원칙(관심사 분리)과 유연한 확장성, 비용 효율성을 동시에 확보할 수 있습니다.
