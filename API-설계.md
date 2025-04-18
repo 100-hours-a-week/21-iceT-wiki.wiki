@@ -274,157 +274,256 @@
 
 ## 3. 입력/출력 스키마
 
-#### 공통 입력 스키마
+### POST /api/v1/solution
 
-```python
-from pydantic import BaseModel, Field, HttpUrl
-from typing import List, Dict, Optional, Literal
-from datetime import datetime
+#### Request Body
 
-# 문제 해설 요청
-class SolutionRequest(BaseModel):
-    problem_number: int
-    title: str
-    description: str
-    input_example: str
-    output_example: str
-    language: str
+| 필드             | 타입   |
+|------------------|--------|
+| problem_number   | int    |
+| title            | string |
+| description      | string |
+| input_example    | string |
+| output_example   | string |
+| language         | string |
 
-# 코드 피드백 / 면접 요청에서 사용하는 문제 정보
-class ProblemInfo(BaseModel):
-    problem_number: int
-    title: str
-    description: str
-    input_example: str
-    output_example: str
+#### Success Response (200)
 
-# 코드 피드백 세션 시작 요청
-class FeedbackStartRequest(BaseModel):
-    user_id: str
-    problem: ProblemInfo
-    user_code: str
+| 필드                         | 타입    |
+|------------------------------|---------|
+| language                     | string  |
+| problem_check                | object  |
+| ⎿ problem_description        | string  |
+| ⎿ algorithm                  | string  |
+| problem_solving              | string  |
+| solution_code                | string  |
 
-# 코드 피드백 질문 응답
-class FeedbackAnswerRequest(BaseModel):
-    session_id: str
-    content: str
+#### Error Response (400 / 500)
 
-# 면접 시작 요청
-class InterviewStartRequest(BaseModel):
-    user_id: str
-    problem: ProblemInfo
-    user_code: str
+| 필드      | 타입               |
+|-----------|--------------------|
+| error     | object             |
+| ⎿ code    | string             |
+| ⎿ message | string             |
+| ⎿ hint    | string (optional)  |
 
-# 면접 질문 응답
-class InterviewAnswerRequest(BaseModel):
-    session_id: str
-    answer_message: str
-    question_id: int
+---
 
-# 면접 종료 요청
-class InterviewEndRequest(BaseModel):
-    session_id: str
+### POST /api/v2/feedback/start
 
-# 유저 군집화 요청
-class UserClusterRequest(BaseModel):
-    user_id: str
-    solved_problems: List[int]
-    language: Optional[str] = None
+#### Request Body
 
-# 추천 문제 요청
-class RecommendationRequest(BaseModel):
-    user_id: str
-    cluster_label: str
-    solved_problems: List[int]
-```
+| 필드              | 타입    |
+|-------------------|---------|
+| user_id           | string  |
+| problem           | object  |
+| ⎿ problem_number  | int     |
+| ⎿ title           | string  |
+| ⎿ description     | string  |
+| ⎿ input_example   | string  |
+| ⎿ output_example  | string  |
+| user_code         | string  |
 
-#### 공통 출력 스키마
+#### Success Response (200)
 
-```python
-# 공통 응답
-class BaseResponse(BaseModel):
-    message: str
-    data: Optional[dict] = None
+| 필드       | 타입               |
+|------------|--------------------|
+| session_id | string             |
+| title      | string             |
+| message    | string             |
+| timestamp  | string (ISO 8601)  |
 
-# 문제 해설 응답
-class SolutionResponse(BaseModel):
-    language: str
-    problem_check: Dict[str, str]  # {"problem_description": ..., "algorithm": ...}
-    problem_solving: str
-    solution_code: str
+#### Error Response (400 / 500)
 
-# 피드백 세션 시작 응답
-class FeedbackStartResponse(BaseModel):
-    session_id: str
-    title: str
-    message: str
-    timestamp: datetime
+| 필드      | 타입               |
+|-----------|--------------------|
+| error     | object             |
+| ⎿ code    | string             |
+| ⎿ message | string             |
+| ⎿ hint    | string (optional)  |
 
-# 피드백 질문 응답 결과
-class FeedbackAnswerResponse(BaseModel):
-    session_id: str
-    message: str
-    timestamp: datetime
+---
 
-# 면접 질문 응답
-class InterviewStartResponse(BaseModel):
-    question_id: int
-    session_id: str
-    title: str
-    question_message: str
-    timestamp: datetime
+### POST /api/v2/feedback/answer
 
-class InterviewAnswerResponse(BaseModel):
-    session_id: str
-    feedback: Dict[str, str]  # {"question_id": int, "feedback_message": ...}
-    next_question: Optional[Dict[str, str]]  # {"question_id": int, "question_message": ...}
+#### Request Body
 
-class InterviewEndResponse(BaseModel):
-    session_id: str
-    message: str
+| 필드        | 타입   |
+|-------------|--------|
+| session_id  | string |
+| content     | string |
 
-# 유저 군집화 응답
-class UserClusterResponse(BaseModel):
-    user_id: str
-    cluster_id: int
-    cluster_label: str
+#### Success Response (200)
 
-# 추천 문제 응답
-class RecommendedProblem(BaseModel):
-    problem_number: int
-    title: str
-    tier: str
+| 필드        | 타입               |
+|-------------|--------------------|
+| session_id  | string             |
+| message     | string             |
+| timestamp   | string (ISO 8601)  |
 
-class RecommendationResponse(BaseModel):
-    user_id: str
-    recommended_problems: List[RecommendedProblem]
-```
+#### Error Response (400 / 500)
 
-#### 예외 응답 스키마
+| 필드      | 타입               |
+|-----------|--------------------|
+| error     | object             |
+| ⎿ code    | string             |
+| ⎿ message | string             |
+| ⎿ hint    | string (optional)  |
 
-```python
-class ErrorDetail(BaseModel):
-    code: str
-    message: str
-    hint: Optional[str] = None
+---
 
-class ErrorResponse(BaseModel):
-    error: ErrorDetail
-```
+### POST /api/v2/interview/start
 
-#### 각 API와 연결
-| API Endpoint | Request Model | Success Response | Error Response |
-|--------------|----------------|------------------|----------------|
-| `/api/v1/solution` | `SolutionRequest` | `SolutionResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
-| `/api/v2/feedback/start` | `FeedbackStartRequest` | `FeedbackStartResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
-| `/api/v2/feedback/answer` | `FeedbackAnswerRequest` | `FeedbackAnswerResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
-| `/api/v2/interview/start` | `InterviewStartRequest` | `InterviewStartResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
-| `/api/v2/interview/answer` | `InterviewAnswerRequest` | `InterviewAnswerResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
-| `/api/v2/interview/end` | `InterviewEndRequest` | `InterviewEndResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
-| `/api/v3/cluster` | `UserClusterRequest` | `UserClusterResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
-| `/api/v4/recommendation` | `RecommendationRequest` | `RecommendationResponse` | `ErrorResponse (INVALID_REQUEST)`<br>`ErrorResponse (INTERNAL_SERVER_ERROR)` |
+#### Request Body
 
+| 필드              | 타입    |
+|-------------------|---------|
+| user_id           | string  |
+| problem           | object  |
+| ⎿ problem_number  | int     |
+| ⎿ title           | string  |
+| ⎿ description     | string  |
+| ⎿ input_example   | string  |
+| ⎿ output_example  | string  |
+| user_code         | string  |
 
+#### Success Response (200)
+
+| 필드              | 타입               |
+|-------------------|--------------------|
+| question_id       | int                |
+| session_id        | string             |
+| title             | string             |
+| question_message  | string             |
+| timestamp         | string (ISO 8601)  |
+
+#### Error Response (400 / 500)
+
+| 필드      | 타입               |
+|-----------|--------------------|
+| error     | object             |
+| ⎿ code    | string             |
+| ⎿ message | string             |
+| ⎿ hint    | string (optional)  |
+
+---
+
+### POST /api/v2/interview/answer
+
+#### Request Body
+
+| 필드           | 타입   |
+|----------------|--------|
+| session_id     | string |
+| answer_message | string |
+| question_id    | int    |
+
+#### Success Response (200)
+
+| 필드            | 타입               |
+|-----------------|--------------------|
+| session_id      | string             |
+| feedback        | object             |
+| ⎿ question_id   | int                |
+| ⎿ feedback_message | string          |
+| next_question (optional) | object    |
+| ⎿ question_id   | int                |
+| ⎿ question_message | string          |
+
+#### Error Response (400 / 500)
+
+| 필드      | 타입               |
+|-----------|--------------------|
+| error     | object             |
+| ⎿ code    | string             |
+| ⎿ message | string             |
+| ⎿ hint    | string (optional)  |
+
+---
+
+### POST /api/v2/interview/end
+
+#### Request Body
+
+| 필드        | 타입   |
+|-------------|--------|
+| session_id  | string |
+
+#### Success Response (200)
+
+| 필드        | 타입   |
+|-------------|--------|
+| session_id  | string |
+| message     | string |
+
+#### Error Response (400 / 500)
+
+| 필드      | 타입               |
+|-----------|--------------------|
+| error     | object             |
+| ⎿ code    | string             |
+| ⎿ message | string             |
+| ⎿ hint    | string (optional)  |
+
+---
+
+### POST /api/v3/cluster
+
+#### Request Body
+
+| 필드             | 타입          |
+|------------------|---------------|
+| user_id          | string        |
+| solved_problems  | List[int]     |
+| language (optional) | string     |
+
+#### Success Response (200)
+
+| 필드           | 타입    |
+|----------------|---------|
+| user_id        | string  |
+| cluster_id     | int     |
+| cluster_label  | string  |
+
+#### Error Response (400 / 500)
+
+| 필드      | 타입               |
+|-----------|--------------------|
+| error     | object             |
+| ⎿ code    | string             |
+| ⎿ message | string             |
+| ⎿ hint    | string (optional)  |
+
+---
+
+### POST /api/v4/recommendation
+
+#### Request Body
+
+| 필드             | 타입          |
+|------------------|---------------|
+| user_id          | string        |
+| cluster_label    | string        |
+| solved_problems  | List[int]     |
+
+#### Success Response (200)
+
+| 필드                  | 타입                       |
+|-----------------------|----------------------------|
+| user_id               | string                     |
+| recommended_problems  | List[RecommendedProblem]   |
+| ⎿ problem_number      | int                        |
+| ⎿ title               | string                     |
+| ⎿ tier                | string                     |
+
+#### Error Response (400 / 500)
+
+| 필드      | 타입               |
+|-----------|--------------------|
+| error     | object             |
+| ⎿ code    | string             |
+| ⎿ message | string             |
+| ⎿ hint    | string (optional)  |
 
 
 
