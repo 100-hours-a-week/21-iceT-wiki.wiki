@@ -31,8 +31,7 @@
 - FP16 14 GB (Int4 ≈ 5.5 GB) — 24 GB 환경에서도 여유  
 - Apache‑2.0 라이선스
 
-![Qwen 벤치마크]()
-
+<img width="518" alt="스크린샷 2025-04-18 오후 1 49 36" src="https://github.com/user-attachments/assets/d6ea866b-7721-4c8a-a925-972ada2dfb62" />
 
 ### 3. EXAONE‑Deep 7.8 B
 - 한국어·수학·코드 혼합 학습, 알고리즘 해설 표현력 강점  
