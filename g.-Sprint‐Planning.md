@@ -90,29 +90,25 @@
 | 3        | 4        | DB 연동                                               | 0.5            | sophie | 백엔드와 DB 간 데이터 흐름 정상 작동 여부 검증 필요             |
 | 3        | 5        | MVP 기능 배포                                         | 0.5            | sophie | 최소 기능을 실제 환경에 배포해 서비스 흐름 최종 점검 필요        |
 | 4        | 1        | Terraform 초기 설정                                  | 1              | sophie | Terraform으로 인프라를 코드화하기 위해 필요                     |
-| 4        | 2        | VPC, Subnet, SG, bastion, EC2, ALB, ASG 모듈 코드 작성 | 3              | sophie | 리소스들을 모듈화하여 재사용성 높이기 위해 필요                 |
+| 4        | 2        | VPC, Subnet, SG, bastion, EC2, ALB, ASG 모듈 코드 작성 | 4              | sophie | 리소스들을 모듈화하여 재사용성 높이기 위해 필요                 |
 | 4        | 3        | S3 버킷 구성, CloudFront                             | 1              | sophie | 정적 파일을 저장하고 CloudFront로 빠르고 안전한 배포 환경 구축 목적 |
 | 4        | 4        | GitHub Actions 기반 Terraform CI/CD 실시            | 3              | sophie | 인프라 변경 자동화로 안정성과 배포 속도 확보                    |
-| 4        | 5        | v2 배포                                               | 1              | sophie | 서비스 기능 개선 및 변경사항 반영한 두 번째 배포                 |
 | 5        | 1        | Dockerfile 작성 및 테스트                           | 5              | sophie | 컨테이너화로 일관된 실행 환경 제공 및 EKS 배포 기반 마련         |
-| 5        | 2        | v3 배포                                               | 3              | sophie | 기능/버그 수정 반영한 안정적인 서비스 운영용 배포               |
+| 5        | 2        | v2 배포                                               | 3              | sophie | 기능/버그 수정 반영한 안정적인 서비스 운영용 배포               |
 | 6        | 1        | CI/CD 파이프라인 구축 및 자격증명 안전 관리          | 2              | sophie | GitHub Actions + Secrets로 자동화 및 보안 강화                  |
-| 6        | 2        | S3 backend, DynamoDB 코드 작성                      | 2              | sophie | Terraform 상태 파일 안전 관리 및 충돌 방지를 위한 구성          |
-| 6        | 3        | 쿠버네티스 도입                                      | 3              | sophie | EKS 전환을 위한 기반 마련                                       |
-| 6        | 4        | v4 배포                                               | 2              | sophie | 최신 기능 반영 및 문제 해결 포함한 안정적 배포                   |
+| 6        | 2        | S3 backend, DynamoDB 코드 작성                      | 3              | sophie | Terraform 상태 파일 안전 관리 및 충돌 방지를 위한 구성          |
+| 6        | 3        | 쿠버네티스 도입                                      | 4              | sophie | EKS 전환을 위한 기반 마련                                       |
 | 7        | 1        | EKS 클러스터 구조 설계안 작성                        | 2              | sophie | EC2 기반 → EKS 전환 준비 단계                                  |
 | 7        | 2        | Terraform에 EKS 코드 틀 작성                         | 2              | sophie | 향후 적용 가능한 Kubernetes 인프라 구성 초석 마련               |
 | 7        | 3        | CloudWatch, CloudTrail, Billing Alarm 설정          | 2              | sophie | 시스템 상태/접근/비용 모니터링 및 대응을 위한 구성              |
-| 7        | 4        | v5 배포                                               | 3              | sophie | 기능 개선과 성능 향상 포함한 안정적 버전 업데이트               |
+| 7        | 4        | v3 배포                                               | 3              | sophie | 기능 개선과 성능 향상 포함한 안정적 버전 업데이트               |
 | 8        | 1        | 코드 리팩토링 및 문서화                              | 2              | sophie | 코드 품질 향상과 협업 효율성을 위한 구조 정리                   |
 | 8        | 2        | EKS로 전환                                           | 2              | sophie | 확장성과 운영 효율성 확보를 위한 K8s 기반 환경으로 전환         |
-| 8        | 3        | EKS 모니터링 도구 구성 (Prometheus, Grafana)       | 2              | sophie | 리소스 가시화와 안정적 운영 확보                                |
+| 8        | 3        | EKS 모니터링 도구 구성 (Prometheus, Grafana)       | 3              | sophie | 리소스 가시화와 안정적 운영 확보                                |
 | 8        | 4        | 총 비용 산정                                          | 2              | sophie | 온프레미스/EC2/EKS 구성 비용 비교 분석 목적                     |
-| 8        | 5        | v6 배포                                               | 1              | sophie | 기능 및 성능 개선 반영한 안정적 업데이트                       |
 | 9        | 1        | 부하 테스트 준비                                     | 3              | sophie | 실제 트래픽 대비 EKS 확장성과 안정성 검증 목적                  |
-| 9        | 2        | 운영 안정화 및 최종 발표 준비                        | 2              | sophie | 서비스 상태 점검 및 결과물 정리                                 |
+| 9        | 2        | 운영 안정화 및 최종 발표 준비                        | 3              | sophie | 서비스 상태 점검 및 결과물 정리                                 |
 | 9        | 3        | 서비스 헬스 체크 및 알람 정책 설정                  | 1              | sophie | 장애 감지 및 알람 대응 구성                                     |
-| 9        | 4        | v7 배포                                               | 1              | sophie | 최종 기능 안정화 포함한 최종 버전 배포                          |
 
 **플래닝 포인트: 63.5**
 
