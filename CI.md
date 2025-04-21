@@ -100,8 +100,8 @@ Bitbucket Pipelines | Bitbucket 최적화 | 기능 제한 | GitHub 사용 중
 <li><strong>결과 활용</strong>: GitHub Checks 확인 및 알림 전송</li>
 </ol>
 <h2>(3) <code>.github/workflows/ci.yml</code> 주요 구조</h2>
-<pre><code class="language-yaml">yaml
-복사편집
+<pre><code class="language-yaml">
+
 name: CI Pipeline
 
 on:
