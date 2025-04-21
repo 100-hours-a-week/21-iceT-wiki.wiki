@@ -1,15 +1,22 @@
-# 모델 API 설계
+# 📚 Model API Design
+
+## 0. 목적
+
+백준 기반 학습 서비스에서 사용되는 3가지 AI 지원 기능(문제 해설 생성, 코드 리뷰, 모의 면접)을 제공하는 REST-first 인터페이스입니다.
+모든 엔드포인트는 JSON 형식의 요청/응답을 따르며, 응답 시간은 Asia/Seoul (UTC+09:00) 기준의 ISO 8601 형식을 사용합니다.
+
+---
 
 ## 1. 엔드포인트 목록 및 기능
 
-| 기능 | Method | Endpoint | 설명 |
-|------|--------|-----------|------|
-| 문제 해설 생성 | `POST` | `/api/v1/solution` | 백준 문제 정보를 받아 언어별 해설 생성 |
-| 코드 피드백 시작 | `POST` | `/api/v1/feedback/start` | 사용자가 제출한 코드로 피드백 세션 시작 |
-| 코드 피드백 답변 | `POST` | `/api/v1/feedback/answer` | 피드백 세션 중 사용자의 질문에 응답 |
-| 면접 질문 시작 | `POST` | `/api/v1/interview/start` | 코드 기반 모의 면접 세션 생성 |
-| 면접 질문 답변 | `POST` | `/api/v1/interview/answer` | 면접 답변 평가 후 다음 질문 제공 |
-| 면접 종료 | `POST` | `/api/v1/interview/end` | 면접 세션 종료 및 최종 평가 반환 |
+| # | 그룹 | Method | Endpoint | 설명 |
+|---|------|--------|-----------|------|
+| 1 | 해설 | `POST` | `/api/v1/solution` | 백준 문제 정보를 받아 언어별 해설 생성 |
+| 2 | 피드백 | `POST` | `/api/v1/feedback/start` | 사용자가 제출한 코드로 피드백 세션 시작 |
+|   |       | `POST` | `/api/v1/feedback/answer` | 피드백 세션 중 사용자의 질문에 응답 |
+| 3 | 면접 | `POST` | `/api/v1/interview/start` | 코드 기반 모의 면접 세션 생성 |
+|   |      | `POST` | `/api/v1/interview/answer` | 면접 답변 평가 후 다음 질문 제공 |
+|   |      | `POST` | `/api/v1/interview/end` | 면접 세션 종료 및 최종 평가 반환 |
 
 ## 2. API 요청/응답 예시
 
@@ -213,7 +220,7 @@
 
 ## 3. 입력/출력 스키마
 
-### POST /api/v1/solution
+### 3.1 POST /api/v1/solution
 
 #### Request Body
 
@@ -239,7 +246,7 @@
 
 ---
 
-### POST /api/v1/feedback/start
+### 3.2 POST /api/v1/feedback/start
 
 #### Request Body
 
@@ -265,7 +272,7 @@
 
 ---
 
-### POST /api/v1/feedback/answer
+### 3.3 POST /api/v1/feedback/answer
 
 #### Request Body
 
@@ -284,7 +291,7 @@
 
 ---
 
-### POST /api/v1/interview/start
+### 3.4 POST /api/v1/interview/start
 
 #### Request Body
 
@@ -311,7 +318,7 @@
 
 ---
 
-### POST /api/v1/interview/answer
+### 3.5 POST /api/v1/interview/answer
 
 #### Request Body
 
@@ -333,7 +340,7 @@
 
 ---
 
-### POST /api/v1/interview/end
+### 3.6 POST /api/v1/interview/end
 
 #### Request Body
 
@@ -357,7 +364,7 @@
 
 ---
 
-### Error Response (400 / 500)
+### 3.7 Error Response (400 / 500)
 
 | 필드      | 타입               |
 |-----------|--------------------|
@@ -368,30 +375,33 @@
 
 ---
 
-## 4. 서비스 구조에서의 역할 및 연동 관계
+## 4. 서비스 구조
 
 ```
-(Client)
-   │
-   ▼
-[FastAPI Endpoint] ──> [Controller] ──> [Service Logic]
-                                      │
-                                      ├─> Solution Generation
-                                      ├─> Feedback Generation
-                                      ├─> Interview Questions
-                                      ├─> User Clustering
-                                      └─> Problem Recommendation
-
-                      ↕               ↕
-                 [core/model]    [core/database]
+        Client
+          │
+          ▼
+ ┌──────────────────────────┐
+ │ FastAPI Endpoint Layer   │
+ └────────────┬─────────────┘
+              ▼
+         [ Controller ]
+              ▼
+         [ Service Logic ]
+        ┌────────┬────────┬────────────────────────────┐
+        │Solution│Feedback│Interview Orchestrator      │
+        └────────┴────────┴──────────────┬─────────────┘
+                                         ▼
+                              [ core/model ↔ core/database ]
 ```
 
 ### 공통 데이터 흐름
 
 - 사용자가 문제 정보, 코드 등을 입력
+- FastAPI 라우터에서 요청을 수신한 후, Controller 계층으로 전달
 - Controller가 요청 수신 후 Service Logic으로 전달
 - Service Logic이 AI 모델을 호출하여 결과 생성
-- 결과를 Controller가 JSON 응답으로 반환
+- 결과를 Controller가 JSON 응답으로 클라이언트에 반환
 
 ### 공통 에러 응답
 
