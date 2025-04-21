@@ -5,19 +5,15 @@
 | 기능 | Method | Endpoint | 설명 |
 |------|--------|-----------|------|
 | 문제 해설 생성 | `POST` | `/api/v1/solution` | 백준 문제 정보를 받아 언어별 해설 생성 |
-| 코드 피드백 시작 | `POST` | `/api/v2/feedback/start` | 사용자 코드 기반 피드백 세션 시작 |
-| 코드 피드백 답변 | `POST` | `/api/v2/feedback/answer` | 사용자 질문에 챗봇이 피드백 제공 |
-| 면접 질문 시작 | `POST` | `/api/v2/interview/start` | 사용자 코드 기반 면접 세션 시작 |
-| 면접 질문 답변 | `POST` | `/api/v2/interview/answer` | 사용자 답변에 챗봇이 피드백 및 추가 질문 제공 |
-| 면접 종료 | `POST` | `/api/v2/interview/end` | 면접 세션 종료 및 최종 평가 |
-| 유저 군집화 | `POST` | `/api/v3/cluster` | 사용자를 푼 문제 리스트 기반으로 군집화 |
-| 추천 문제 제공 | `POST` | `/api/v4/recommendation` | 사용자 군집 및 푼 문제를 기반으로 문제 추천 |
+| 코드 피드백 시작 | `POST` | `/api/v1/feedback/start` | 사용자가 제출한 코드로 피드백 세션 시작 |
+| 코드 피드백 답변 | `POST` | `/api/v1/feedback/answer` | 피드백 세션 중 사용자의 질문에 응답 |
+| 면접 질문 시작 | `POST` | `/api/v1/interview/start` | 코드 기반 모의 면접 세션 생성 |
+| 면접 질문 답변 | `POST` | `/api/v1/interview/answer` | 면접 답변 평가 후 다음 질문 제공 |
+| 면접 종료 | `POST` | `/api/v1/interview/end` | 면접 세션 종료 및 최종 평가 반환 |
 
 ## 2. API 요청/응답 예시
 
-#### `/api/v1/solution`
-
-백준 문제 정보를 바탕으로 언어별 해설 생성
+#### `/api/v1/solution` : 백준 문제 정보를 받아 언어별 해설 생성
 
 - Request
 
@@ -46,9 +42,7 @@
 }
 ```
 
-#### `/api/v2/feedback/start`
-
-백준 문제와 코드를 보내 세션 시작, 이후 챗봇이 해당 코드를 바탕으로 피드백 시작
+#### `/api/v1/feedback/start` : 사용자가 제출한 코드로 피드백 세션 시작
 
 - Request
 
@@ -78,9 +72,7 @@
 ```
 
 
-#### `/api/v2/feedback/answer`
-
-유저가 질문하면 챗봇이 답변
+#### `/api/v1/feedback/answer` : 피드백 세션 중 사용자의 질문에 응답
 
 - Request
 
@@ -102,9 +94,7 @@
 ```
 
 
-#### `/api/v2/interview/start`
-
-백준 문제와 코드를 보내 세션 시작, 이후 챗봇이 해당 코드를 바탕으로 면접 시작
+#### `/api/v1/interview/start` : 코드 기반 모의 면접 세션 생성
 
 - Request
 
@@ -135,9 +125,7 @@
 ```
 
 
-#### `/api/v2/interview/answer`
-
-유저가 질문에 답변하면 챗봇이 피드백과 다음 질문 제공
+#### `/api/v1/interview/answer` : 면접 답변 평가 후 다음 질문 제공
 
 - Request
 
@@ -154,20 +142,16 @@
 ```json
 {
   "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456",
-  "feedback": {
-    "question_id": 1,
-    "feedback_message": "정확합니다! 입력 크기에 따라 실행 시간이 변하지 않으므로 O(1)입니다.",
   "next_question": {
-    "question_id": 2
+    "question_id": 2,
     "question_message": "이 코드에서 개선 가능한 부분이 있다면 설명해주세요."
-  }
+  },
+  "timestamp": "2025-04-16T18:27:00"
 }
 ```
 
 
-#### `/api/v2/interview/end`
-
-종료버튼 클릭 시 최종 평가 및 면접 종료
+#### `/api/v1/interview/end` : 면접 세션 종료 및 최종 평가 반환
 
 - Request
 
@@ -181,67 +165,22 @@
 
 ```json
 {
-  "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456",  
-  "message": "이번 면접 결과를 알려드리겠습니다. 총 평가로는 ..."
-}
-```
-
-
-#### `/api/v3/cluster`
-
-사용자 아이디와 푼 문제 번호 리스트를 바탕으로 유저 군집화
-
-- Request
-
-```json
-{
-  "user_id": "abc123",
-  "solved_problems": [1000, 1040, 10866, 11723],
-  "language": "python"
-}
-```
-
-- Response
-
-```json
-{
-  "user_id": "abc123",
-  "cluster_id": 3,
-  "cluster_label": "초급 구현 위주 학습자"
-}
-```
-
-#### `/api/v4/recommendation`
-
-사용자 아이디와 푼 문제 번호 리스트, 유저가 속한 군집을 바탕으로 문제 추천
-
-- Request
-
-```json
-{
-  "user_id": "abc123",
-  "cluster_label": "초급 구현 위주 학습자"
-  "solved_problems": [1000, 1040, 10866, 11723]
-}
-```
-
-- Response
-
-```json
-{
-  "user_id": "abc123",
-  "recommended_problems": [
+  "session_id": "f4c2a1e0-1234-4567-890a-abcdef123456",
+  "overall_feedback": "이번 모의 면접에서는 시간복잡도 설명이 매우 정확했고, 코드 개선 제안이 구체적이었습니다. 다만 예외 처리 부분에서 약간의 보완이 필요해 보입니다.",
+  "question_feedbacks": [
     {
-      "problem_number": 1920,
-      "title": "수 찾기",
-      "tier": "Silver IV"
+      "question_id": 1,
+      "your_answer": "O(1)입니다. 입력값이 고정이기 때문입니다.",
+      "feedback_message": "정확합니다! 입력 크기에 따라 실행 시간이 변하지 않으므로 O(1)입니다."
     },
     {
-      "problem_number": 11724,
-      "title": "연결 요소의 개수",
-      "tier": "Silver II"
+      "question_id": 2,
+      "your_answer": "리스트를 정렬하는 부분에서 in-place sort를 사용하면 메모리 효율이 높아집니다.",
+      "feedback_message": "좋은 지적입니다. 다만 정렬 라이브러리 사용 대신 병합 정렬 구현을 직접 제안하는 것도 좋았습니다."
     }
-  ]
+  ],
+  "final_score": 87,      
+  "timestamp": "2025-04-16T18:40:00"
 }
 ```
 
@@ -293,23 +232,14 @@
 |------------------------------|---------|
 | language                     | string  |
 | problem_check                | object  |
-| ⎿ problem_description        | string  |
-| ⎿ algorithm                  | string  |
+| └ problem_description        | string  |
+| └ algorithm                  | string  |
 | problem_solving              | string  |
 | solution_code                | string  |
 
-#### Error Response (400 / 500)
-
-| 필드      | 타입               |
-|-----------|--------------------|
-| error     | object             |
-| ⎿ code    | string             |
-| ⎿ message | string             |
-| ⎿ hint    | string (optional)  |
-
 ---
 
-### POST /api/v2/feedback/start
+### POST /api/v1/feedback/start
 
 #### Request Body
 
@@ -317,11 +247,11 @@
 |-------------------|---------|
 | user_id           | string  |
 | problem           | object  |
-| ⎿ problem_number  | int     |
-| ⎿ title           | string  |
-| ⎿ description     | string  |
-| ⎿ input_example   | string  |
-| ⎿ output_example  | string  |
+| └ problem_number  | int     |
+| └ title           | string  |
+| └ description     | string  |
+| └ input_example   | string  |
+| └ output_example  | string  |
 | user_code         | string  |
 
 #### Success Response (200)
@@ -333,18 +263,9 @@
 | message    | string             |
 | timestamp  | string (ISO 8601)  |
 
-#### Error Response (400 / 500)
-
-| 필드      | 타입               |
-|-----------|--------------------|
-| error     | object             |
-| ⎿ code    | string             |
-| ⎿ message | string             |
-| ⎿ hint    | string (optional)  |
-
 ---
 
-### POST /api/v2/feedback/answer
+### POST /api/v1/feedback/answer
 
 #### Request Body
 
@@ -361,18 +282,9 @@
 | message     | string             |
 | timestamp   | string (ISO 8601)  |
 
-#### Error Response (400 / 500)
-
-| 필드      | 타입               |
-|-----------|--------------------|
-| error     | object             |
-| ⎿ code    | string             |
-| ⎿ message | string             |
-| ⎿ hint    | string (optional)  |
-
 ---
 
-### POST /api/v2/interview/start
+### POST /api/v1/interview/start
 
 #### Request Body
 
@@ -380,11 +292,11 @@
 |-------------------|---------|
 | user_id           | string  |
 | problem           | object  |
-| ⎿ problem_number  | int     |
-| ⎿ title           | string  |
-| ⎿ description     | string  |
-| ⎿ input_example   | string  |
-| ⎿ output_example  | string  |
+| └ problem_number  | int     |
+| └ title           | string  |
+| └ description     | string  |
+| └ input_example   | string  |
+| └ output_example  | string  |
 | user_code         | string  |
 
 #### Success Response (200)
@@ -397,18 +309,9 @@
 | question_message  | string             |
 | timestamp         | string (ISO 8601)  |
 
-#### Error Response (400 / 500)
-
-| 필드      | 타입               |
-|-----------|--------------------|
-| error     | object             |
-| ⎿ code    | string             |
-| ⎿ message | string             |
-| ⎿ hint    | string (optional)  |
-
 ---
 
-### POST /api/v2/interview/answer
+### POST /api/v1/interview/answer
 
 #### Request Body
 
@@ -423,25 +326,14 @@
 | 필드            | 타입               |
 |-----------------|--------------------|
 | session_id      | string             |
-| feedback        | object             |
-| ⎿ question_id   | int                |
-| ⎿ feedback_message | string          |
-| next_question (optional) | object    |
-| ⎿ question_id   | int                |
-| ⎿ question_message | string          |
-
-#### Error Response (400 / 500)
-
-| 필드      | 타입               |
-|-----------|--------------------|
-| error     | object             |
-| ⎿ code    | string             |
-| ⎿ message | string             |
-| ⎿ hint    | string (optional)  |
+| next_question   | object    |
+| └ question_id   | int                |
+| └ question_message | string          |
+| timestamp         | string (ISO 8601)  |
 
 ---
 
-### POST /api/v2/interview/end
+### POST /api/v1/interview/end
 
 #### Request Body
 
@@ -451,81 +343,30 @@
 
 #### Success Response (200)
 
-| 필드        | 타입   |
-|-------------|--------|
-| session_id  | string |
-| message     | string |
+| 필드               | 타입       |
+|--------------------|------------|
+| session_id        | string     |
+| overall_feedback  | string     |
+| question_feedbacks| array      |
+| └ question_id     | int        |
+| └ your_answer     | string     |
+| └ feedback_message| string     |
+| final_score       | int        |
+| timestamp      | string     |
 
-#### Error Response (400 / 500)
-
-| 필드      | 타입               |
-|-----------|--------------------|
-| error     | object             |
-| ⎿ code    | string             |
-| ⎿ message | string             |
-| ⎿ hint    | string (optional)  |
 
 ---
 
-### POST /api/v3/cluster
-
-#### Request Body
-
-| 필드             | 타입          |
-|------------------|---------------|
-| user_id          | string        |
-| solved_problems  | List[int]     |
-| language (optional) | string     |
-
-#### Success Response (200)
-
-| 필드           | 타입    |
-|----------------|---------|
-| user_id        | string  |
-| cluster_id     | int     |
-| cluster_label  | string  |
-
-#### Error Response (400 / 500)
+### Error Response (400 / 500)
 
 | 필드      | 타입               |
 |-----------|--------------------|
 | error     | object             |
-| ⎿ code    | string             |
-| ⎿ message | string             |
-| ⎿ hint    | string (optional)  |
+| └ code    | string             |
+| └ message | string             |
+| └ hint    | string (optional)  |
 
 ---
-
-### POST /api/v4/recommendation
-
-#### Request Body
-
-| 필드             | 타입          |
-|------------------|---------------|
-| user_id          | string        |
-| cluster_label    | string        |
-| solved_problems  | List[int]     |
-
-#### Success Response (200)
-
-| 필드                  | 타입                       |
-|-----------------------|----------------------------|
-| user_id               | string                     |
-| recommended_problems  | List[RecommendedProblem]   |
-| ⎿ problem_number      | int                        |
-| ⎿ title               | string                     |
-| ⎿ tier                | string                     |
-
-#### Error Response (400 / 500)
-
-| 필드      | 타입               |
-|-----------|--------------------|
-| error     | object             |
-| ⎿ code    | string             |
-| ⎿ message | string             |
-| ⎿ hint    | string (optional)  |
-
-
 
 ## 4. 서비스 구조에서의 역할 및 연동 관계
 
