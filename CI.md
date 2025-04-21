@@ -40,7 +40,9 @@
 <li><strong>GitHub 저장소 연동 최적화</strong>: <code>.github/workflows/*.yml</code> 설정만으로 바로 사용 가능</li>
 <li><strong>가볍고 빠른 초기 설정</strong>: Jenkins처럼 별도 서버 필요 없음</li>
 <li><strong>비용 효율</strong>: Public 저장소 무료, Private 저장소도 월 2,000분 무료</li>
+<li><strong>500mb / 2000분(월) 무료 사용량 기준으로 5분의 ci 속도를 가정. 하루에 10회씩 커밋 테스트를 실행해도 여유로우므로, 초기 프로젝트 진행 중 크레딧이 모자라지 않을 것으로 추산.</li>
 <li><strong>풍부한 생태계와 문서</strong>: 다양한 예제와 템플릿 제공</li>
+
 </ul>
 <h2>(2) SVN 대신 GitHub를 선택한 이유</h2>
 <ul>
@@ -62,16 +64,104 @@ Bitbucket Pipelines | Bitbucket 최적화 | 기능 제한 | GitHub 사용 중
 
 <hr>
 <h1>4. 파이프라인 구성</h1>
+
 <h2>(1) 브랜치 운영 흐름</h2>
+
+<table>
+<thead>
+<tr>
+<th>브랜치</th>
+<th>목적</th>
+<th>특징</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feature/*</code></td>
+<td>빠른 개발 속도 중시</td>
+<td>
+- 기능 개발 집중<br>
+- Lint 및 Unit Test 생략 가능<br>
+- 빠른 피드백과 기능 완성 목표
+</td>
+</tr>
+<tr>
+<td><code>develop</code></td>
+<td>통합 시나리오 검증</td>
+<td>
+- 여러 feature 병합 후 통합 테스트<br>
+- 시나리오 기반 테스트 및 버그 수정<br>
+- Release 대상 검증
+</td>
+</tr>
+<tr>
+<td><code>main</code></td>
+<td>빌드 및 아티팩트 생성</td>
+<td>
+- 운영 반영용 브랜치<br>
+- 최종 빌드 및 결과물(아티팩트) 생성<br>
+- 테스트 통과 및 품질 검증 완료 코드만 병합
+</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><code>feature/*</code>: 기능 개발 → PR 생성 시 Lint 및 Unit Test</li>
-<li><code>develop</code>: 통합 테스트 수행</li>
-<li><code>main</code>: 운영 반영(최종 릴리즈)</li>
-<li><code>hotfix/*</code>: 긴급 수정 시 사용</li>
+  <li><code>feature/*</code>: 기능 개발
+    <ul>
+      <li>기능 단위로 <code>feature/기능명</code> 브랜치 생성</li>
+      <li>PR 생성 시 Lint 및 Unit Test 자동 수행</li>
+      <li><strong>PR 승인 요건</strong>:
+        <ul>
+          <li>모든 Lint 통과</li>
+          <li>모든 Unit Test 통과</li>
+          <li>리뷰어 1명 이상 승인</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+<br>
+  <li><code>develop</code>: 통합 테스트
+    <ul>
+      <li>여러 <code>feature/*</code> 브랜치를 병합하여 통합 테스트 진행</li>
+      <li><strong>Integration Test 수행</strong>:
+        <ul>
+          <li>FE: Cypress</li>
+          <li>BE: Spring 환경 통합 테스트</li>
+          <li>AI: FastAPI 통합 테스트</li>
+        </ul>
+      </li>
+      <li>통합 테스트 실패 시 운영 반영 금지 및 수정 후 재검증</li>
+    </ul>
+  </li>
+<br>
+  <li><code>main</code>: 운영 반영 (최종 릴리즈)
+    <ul>
+      <li><code>develop</code> 브랜치로부터 Release PR 생성</li>
+      <li>최종 빌드 및 전체 테스트 (Lint + Unit Test + Integration Test) 수행</li>
+      <li><strong>운영 반영 요건</strong>:
+        <ul>
+          <li>모든 Lint, Unit Test, Integration Test 통과</li>
+          <li>테스트 커버리지 80% 이상 권장</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+<br>
+  <li><code>hotfix/*</code>: 긴급 수정
+    <ul>
+      <li><code>main</code> 브랜치로부터 <code>hotfix/이슈명</code> 브랜치 생성</li>
+      <li>수정 완료 후 <code>main</code> 브랜치에 PR 병합 및 운영 반영</li>
+      <li>운영 반영 후 <code>develop</code> 브랜치로도 merge-back 수행</li>
+      <li><strong>긴급 수정 요건</strong>:
+        <ul>
+          <li>Lint 통과 및 핵심 Unit Test 성공 필수</li>
+          <li>가능 시 간단한 Integration Test 수행 권장</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
 </ul>
-<blockquote>
-<p>PR 승인 요건: 모든 Lint 및 Test 통과 필수</p>
-</blockquote>
+
 <h2>(2) 주요 파이프라인 흐름</h2>
 <ol>
 <li><strong>Checkout</strong>: 저장소 코드 가져오기</li>
