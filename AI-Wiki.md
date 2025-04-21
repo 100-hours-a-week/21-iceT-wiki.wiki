@@ -1,4 +1,4 @@
-# AI Wiki
+# ☘️ AI Wiki
 
 ## API 설계 
 
