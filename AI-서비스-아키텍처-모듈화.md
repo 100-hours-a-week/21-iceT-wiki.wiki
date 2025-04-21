@@ -1,18 +1,6 @@
 ## 1. 아키텍처 구조
 
-```mermaid
-flowchart LR
-    FE[Frontend – React]
-    SP[Backend – Spring Boot]
-    API[AI Server – FastAPI + vLLM]
-    DB[(PostgreSQL)]
-    RC[(Redis Cache)]
-
-    FE -->|HTTP JSON| SP
-    SP -->|HTTP JSON| API
-    API -->|ORM / SQL| DB
-    API -->|GET/SETEX| RC
-```
+<img width="674" alt="스크린샷 2025-04-21 오후 5 45 39" src="https://github.com/user-attachments/assets/025dadfd-5218-4558-9c29-d332a03de390" />
 
 ```
 src/
