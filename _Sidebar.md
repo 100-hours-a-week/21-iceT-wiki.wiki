@@ -51,3 +51,37 @@
             <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/i.-Daily%E2%80%90Scrum">Daily Scrum</a></li>
         </ul>
     </details>
+
+<h1> 📝 Meeting Minutes </h1>
+    <details>
+        <summary>
+            FullStack Meeting
+        </summary>
+        <ul>
+            
+        </ul>
+    </details>
+    <details>
+        <summary>
+            AI Meeting
+        </summary>
+        <ul>
+            
+        </ul>
+    </details>
+    <details>
+        <summary>
+            Cloud Meeting
+        </summary>
+        <ul>
+            
+        </ul>
+    </details>
+    <details>
+        <summary>
+            Everyone Meeting
+        </summary>
+        <ul>
+            
+        </ul>
+    </details>
