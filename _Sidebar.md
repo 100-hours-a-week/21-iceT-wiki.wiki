@@ -3,7 +3,7 @@
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki">Home</a></li>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Vision">Vision</a></li>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/ServicePlanning">Service Planning</a></li>
-  <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/d.-Roadmap">Roadmap</a></li>
+  <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Roadmap">Roadmap</a></li>
 </ul>
 
 <h1> 📚 Wiki </h1>
