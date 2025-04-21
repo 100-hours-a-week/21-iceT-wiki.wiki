@@ -1,11 +1,13 @@
 # 📚 Model API Design
 
+<br>
+
 ## 0. 목적
 
 백준 기반 학습 서비스에서 사용되는 3가지 AI 지원 기능(문제 해설 생성, 코드 리뷰, 모의 면접)을 제공하는 REST-first 인터페이스입니다.
 모든 엔드포인트는 JSON 형식의 요청/응답을 따르며, 응답 시간은 Asia/Seoul (UTC+09:00) 기준의 ISO 8601 형식을 사용합니다.
 
----
+<br>
 
 ## 1. 엔드포인트 목록 및 기능
 
@@ -17,6 +19,8 @@
 | 3 | 면접 | `POST` | `/api/v1/interview/start` | 코드 기반 모의 면접 세션 생성 |
 |   |      | `POST` | `/api/v1/interview/answer` | 면접 답변 평가 후 다음 질문 제공 |
 |   |      | `POST` | `/api/v1/interview/end` | 면접 세션 종료 및 최종 평가 반환 |
+
+<br>
 
 ## 2. API 요청/응답 예시
 
@@ -217,6 +221,7 @@
   }
 }
 ```
+<br>
 
 ## 3. 입력/출력 스키마
 
@@ -373,7 +378,7 @@
 | └ message | string             |
 | └ hint    | string (optional)  |
 
----
+<br>
 
 ## 4. 서비스 구조
 
