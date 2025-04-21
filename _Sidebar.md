@@ -2,7 +2,7 @@
 <ul>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki">Home</a></li>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Vision">Vision</a></li>
-  <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/c.-%EC%84%9C%EB%B9%84%EC%8A%A4-%EA%B8%B0%ED%9A%8D">Service Planning</a></li>
+  <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/ServicePlanning">Service Planning</a></li>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/d.-Roadmap">Roadmap</a></li>
 </ul>
 
