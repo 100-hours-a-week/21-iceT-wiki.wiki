@@ -73,18 +73,18 @@
 
 이름(업무 항목) | 기간 | 담당자
 -- | -- | --
-AWS EC2 인스턴스 생성 및 초기 세팅 | 24.04.28 ~ 24.04.29 | evan.kim 
-Java, Node.js, Python 설치 | 24.04.29 ~ 24.04.30 | noah.hwang 
-Git 설치 및 코드 클론 | 24.04.30 ~ 24.04.30 | sophie.kim 
+AWS EC2 인스턴스 생성 및 초기 세팅 | 24.04.28 ~ 24.04.29 | evan.kim
+Java, Node.js, Python 설치 | 24.04.29 ~ 24.04.30 | noah.hwang
+Git 설치 및 코드 클론 | 24.04.30 ~ 24.04.30 | sophie.kim
 Spring Boot 빌드 및 수동 배포 | 24.05.01 ~ 24.05.01 | sophie.kim
-React 빌드 및 수동 배포 | 24.05.01 ~ 24.05.01 | noah.hwang 
-FastAPI 서버 배포 준비 | 24.05.01 ~ 24.05.01 | evan.kim  
-DB(MySQL/PostgreSQL) 설치 및 초기화 | 24.05.01 ~ 24.05.02 | noah.hwang 
+React 빌드 및 수동 배포 | 24.05.01 ~ 24.05.01 | noah.hwang
+FastAPI 서버 배포 준비 | 24.05.01 ~ 24.05.01 | evan.kim
+DB(MySQL/PostgreSQL) 설치 및 초기화 | 24.05.01 ~ 24.05.02 | noah.hwang
 서비스별 DB 연동 및 테스트 | 24.05.02 ~ 24.05.03 | sophie.kim
-Nginx 리버스 프록시 및 포트 연결 설정 | 24.05.03 ~ 24.05.03 | noah.hwang 
-수동 CI (빌드) / CD (배포) 프로세스 작성 | 24.05.03 ~ 24.05.04 | evan.kim 
-전체 통합 테스트 및 점검 | 24.05.04 ~ 24.05.05 | sophie.kim
-빅뱅 배포 실행 (전체 서비스 교체) | 24.05.05 | evan.kim 
+Nginx 리버스 프록시 및 포트 연결 설정 | 24.05.03 ~ 24.05.03 | noah.hwang
+수동 CI (빌드) / CD (배포) 프로세스 작성 | 24.05.03 ~ 24.05.04 | evan.kim
+전체 통합 테스트 및 점검 | 24.05.04 ~ 24.05.07 | sophie.kim
+빅뱅 배포 실행 (전체 서비스 교체) | 24.05.08 ~ 24.05.09 | evan.kim
 
 ***
 
