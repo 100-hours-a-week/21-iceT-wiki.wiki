@@ -1,44 +1,56 @@
 ## 1. 아키텍처 구조
+
+```mermaid
+flowchart LR
+    FE[Frontend - React]
+    R[FastAPI Router]
+    S[Service Layer]
+    MB[Message Broker - Redis Stream / NATS]
+    DB[(PostgreSQL)]
+    RC[(Redis Cache)]
+    GW[LLM Gateway - FastAPI + vLLM]
+    IW[Inference Worker - GPU Pod]
+    LG[(Prometheus + Grafana)]
+
+    FE -->|HTTP JSON| R
+    R  --> S
+    S  -->|REST JSON| MB
+    S  --> DB
+    S  --> RC
+    MB --> GW
+    GW -->|gRPC / REST| IW
+    IW --> LG
 ```
-app/
+
+```
+src/
 ├── main.py                
 ├── config.py            
-│
 ├── routers/               
 │   └── v1/
 │       ├── solution.py           # /api/v1/solution
 │       ├── feedback.py           # /api/v1/feedback
 │       ├── interview.py          # /api/v1/interview
-│       ├── cluster.py            # /api/v1/cluster
-│       └── recommendation.py     # /api/v1/recommendation
-│
 ├── services/             
 │   ├── solution.py
 │   ├── feedback.py
 │   ├── interview.py
-│   ├── cluster.py
-│   └── recommendation.py
-│
 ├── adapters/              
 │   ├── hf_client.py     
-│   ├── database.py       
-│   └── redis_cache.py    
-│
+│   ├── database.py           
 ├── schemas/               
 │   ├── solution.py
 │   ├── feedback.py
 │   ├── interview.py
-│   ├── cluster.py
-│   └── recommendation.py
-│
 ├── core/                 
 │   ├── prompt_templates.py
 │   ├── logger.py
 │   └── error_handler.py
-│
+├── models/               
+│   ├── llm_loader.py         
+│   └── inference.py 
 ├── workers/               
 │   └── tasks.py
-│
 ├── tests/                 
 └── Dockerfile             
 ```
