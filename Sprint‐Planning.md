@@ -172,26 +172,83 @@
 <br />
 
 ## noah(Cloud)
-| 스프린트 | 우선순위 | 업무명                                         | 플래닝 포인트 | 담당자   | 이유 |
-|----------|----------|------------------------------------------------|----------------|----------|-----------------------|
-| 1        | 1        | AWS 공용 계정 생성 및 IAM 계정 생성           | - | noah         | 클라우드로 넘어오는 스토리 작성 위해 필요         |
-| 1        | -        | GPU 인스턴스 승인 요청                        | - | noah         | 3주 전 사용 용량에 대한 사전 승인 요청 필요       |
-| 2        | -        | MVP EC2 예산 테스트                           | - | noah         | -                                                |
-| 2        | -        | GPU 인스턴스 승인 요청                        | - | noah         | 3주 전 사용 용량에 대한 사전 승인 요청 필요       |
-| 3        | -        | 온프레미스 VM 생성 및 네트워크 구성           | - | noah        | -                                                |
-| 3        | -        | 온프레미스 vs EC2 성능 비교 및 평가          | - | noah         | 비용/성능을 기준으로 환경 판단 필요               |
-| 3        | -        | 가상머신 이미지 설계 (Ubuntu 22.04)          | -| noah         | 통일된 환경으로 관리 용이성 확보                  |
-| 3        | -        | 클러스터 토폴로지 구성 (고정 IP)             | - | noah         | VM 간 통신 가능하도록 브리지 구성 필요            |
-| 3        | -        | 기본 포트 연결 확인                           | - | noah         | -                                                |
-| 3        | -        | DB VM 구성 (PostgreSQL)                       | - | noah         | -                                                |
-| 3        | -        | 백엔드 VM 구축 (FastAPI)                      | - | noah         | -                                                |
-| 3        | -        | DB 연동 테스트 (API → DB)                    | - | noah         | -                                                |
+스프린트 | 우선순위 | 업무명 | 플래닝 포인트 | 사람 | 이유
+-- | -- | -- | -- | -- | --
+1 | 3 | 요구사항 분석 및 기획 | 3 | noah.hwang | 프로젝트 방향성과 기능 범위를 명확히 정의하기 위해 1기능 설계
+1 | 2 | 기능 설계 | 3 | noah.hwang | 기능 간 우선순위와 흐름을 정리하여 개발 혼선을 방지하기 위해
+1 | 1 | 화면 설계 | 5 | noah.hwang | 사용자 경험과 흐름을 사전에 구체화하기 위해
+1 | 1 | MVP 아키텍처 설계 | 3 | noah.hwang | 최소 기능 제품을 빠르게 구현하고 확장 가능성을 확보하기 위해
+2 | 2 | 클라우드 설계 | 4 | noah.hwang | 인프라 구성을 미리 설계함으로써 배포 및 운영 효율성을 확보하기 위해
+2 | 3 | MVP AWS 예산 측정 | 3 | noah.hwang | 클라우드 비용 산정 및 스토리 작성 목적
+2 | 4 | AWS 공용 계정 생성 및 IAM 계정 생성 | 2 | noah.hwang | 클라우드 팀원들 간 리소스와 액세스 권한 분리를 위한 계정 체계 필요
+3 | 1 | 백엔드 VM 구축 (Java + SpringBoot) | 2 | noah.hwang | 백엔드 서버 배포를 위한 독립된 환경 마련 목적
+3 | 2 | 프론트 VM 구축 (React) | 2 | noah.hwang | 프론트 서버 배포를 위한 독립된 환경 마련 목적
+3 | 3 | AI VM 구축 (FastAPI) | 2 | noah.hwang | AI 서버 배포를 위한 독립된 환경 마련 목적
+3 | 4 | DB 연동 | 3 | noah.hwang | 백엔드 DB 간 데이터 흐름 정상 작동 여부 검증 목적
+4 | 1 | v1 배포 | 4 | noah.hwang | 서비스 기능 개선 및 변경사항을 적용하기 위한 MVP 배포 작업 수행
+4 | 2 | Terraform 초기 설정 | 1 | noah.hwang | terraform으로 인프라를 코드화하기 위해 필요
+4 | 3 | VPC, Subnet, Security Group, bastion, EC2, ALB, Auto Scaling 등의 모듈 코드 작성 | 3 | noah.hwang | 리소스를 모듈화하여 재사용성 높이기 위해 필요
+4 | 4 | S3 버킷 구성, CloudFront | 1 | noah.hwang | 정적 파일을 저장하고 CloudFront를 통해 안정적인 전달을 위한 웹 리소스 배포 환경 구축
+4 | 5 | GitHub Actions 기반 Terraform CI/CD 실시 | 3 | noah.hwang | 수동 배포를 자동화하여 인프라 변경의 안정성, 일관성, 배포 속도를 높이기 위해
+5 | 1 | Dockerfile 작성 및 테스트 | 8 | noah.hwang | 애플리케이션을 컨테이너 기반으로 패키징하여 일관된 실행 환경 제공 및 이후 EKS 배포 기반 마련
+6 | 1 | v2 배포 | 2 | noah.hwang | 기능 반영 및 기능 문제 해결을 포함한 두 번째 배포 진행
+6 | 2 | 자격 증명을 안전하게 관리 | 2 | noah.hwang | AWS 자격 증명을 GitHub Secrets로 안전하게 관리하기 위해
+6 | 3 | S3 backend, DynamoDB 코드 작성 | 2 | noah.hwang | Terraform 상태 파일을 안전하게 관리하고 동시에 작업 충돌 방지를 위해 backend 구성
+6 | 4 | 쿠버네티스 도입 | 3 | noah.hwang | EKS 전환을 위한 과정
+7 | 1 | EKS 클러스터 구조 설계안 작성 | 2 | noah.hwang | EC2 기반 아키텍처에서 EKS 전환을 위한 준비 단계
+7 | 2 | Terraform에 EKS 코드를 작성 | 2 | noah.hwang | EC2 기반 인프라에서 EKS로 전환하기 위해 쿠버네티스 인프라 구성 코드 작성
+7 | 3 | CloudWatch 및 CloudTrail, Billing Alarm 설정 | 3 | noah.hwang | 시스템 상태, 접근 로그, 과금 상태를 실시간으로 모니터링하고 장애 발생 시 빠르게 대응하기 위해
+7 | 4 | 서비스 헬스 체크 및 알람 정책 설정 | 2 | noah.hwang | 주요 서비스의 장애 여부를 자동 감지하고 알람으로 즉시 대응 가능하도록 구성
+8 | 1 | v3 배포 | 1 | noah.hwang | 개선된 기능과 성능 향상을 포함한 3번째 안정적 배포
+8 | 2 | 코드 리팩토링, 문서화 | 2 | noah.hwang | 코드 품질 향상 및 팀 협업을 위한 구조 정리 및 문서 제공
+8 | 3 | EKS로 전환 | 2 | noah.hwang | 기존 EC2 환경에서 쿠버네티스 기반 환경으로 전환해 확장성, 운영 효율성 확보
+8 | 4 | EKS 모니터링 도구 구성 (Prometheus, Grafana) | 2 | noah.hwang | EKS 환경의 Pod 상태, 리소스 사용량, 트래픽 등의 가시화를 통해 운영 안정성 확보
+8 | 5 | 총 비용 산정 | 2 | noah.hwang | 온프레미스, EC2 기반, EKS 기반 인프라 구성에 따른 리소스 사용량 비교 및 최적화 평가 필요
+9 | 1 | 부하 테스트 준비 | 3 | noah.hwang | 실제 운영 트래픽 대비해 EKS 환경에서의 안정성 및 확장성 검증
+9 | 2 | 운영 안정화 및 최종 발표 준비 | 3 | noah.hwang | 서비스 운영 상태 점검 및 최종 발표를 위한 결과물 정리와 안정화 작업 수행
 
 
+**플래닝 포인트: 85**
+
+<br />
 
 
+## evan(Cloud)
+스프린트 | 우선순위 | 업무명 | 플래닝 포인트 | 담당자 | 이유
+-- | -- | -- | -- | -- | --
+1 | 1 | 요구사항 분석 및 기획 | 4 | evan.kim | 프로젝트 방향성과 기능 범위를 명확히 정의하기 위해
+1 | 2 | 화면 설계, 기능 정의 | 4 | evan.kim | 기능 흐름 정리와 개발 혼선 방지 목적
+2 | 1 | ERD 설계 | 1 | evan.kim | 데이터베이스 구조 정의
+2 | 2 | 클라우드 설계 | 6 | evan.kim | 인프라 구조 설계 및 최적화 준비
+2 | 3 | MVP GCP 예산 측정 | 1 | evan.kim | 클라우드 비용 산정 및 스토리 작성 목적
+2 | 4 | AWS 공용 계정 생성 및 IAM 계정 생성 | 1 | evan.kim | 리소스 분리 및 팀원 권한 설정 목적
+3 | 1 | 백엔드 VM 구축 (Java + SpringBoot) | 2 | evan.kim | 백엔드 독립 환경 구축
+3 | 2 | 프론트 VM 구축 (React) | 2 | evan.kim | 프론트 독립 환경 구축
+3 | 3 | AI VM 환경 구축 (FastAPI) | 2 | evan.kim | AI 서버 독립 환경 구축
+3 | 4 | DB 연동 | 1 | evan.kim | DB와 백엔드 연결 정상 동작 확인
+4 | 1 | v1 배포 | 1 | evan.kim | MVP 기능 배포 수행
+4 | 2 | Terraform 초기 설정 | 1 | evan.kim | 인프라 코드화 준비
+4 | 3 | VPC, Subnet, SG, bastion, EC2, ALB, ASG 모듈 코드 작성 | 3 | evan.kim | 리소스 모듈화 및 재사용성 확보
+4 | 4 | S3 버킷 구성, CloudFront | 1 | evan.kim | 정적 파일 안정 배포 구성
+4 | 5 | GitHub Actions 기반 Terraform CI/CD 구축 | 3 | evan.kim | 인프라 자동화 배포 구축
+5 | 1 | Dockerfile 작성 및 테스트 | 8 | evan.kim | 컨테이너화 및 실행 환경 일관성 확보
+6 | 1 | v2 배포 | 2 | evan.kim | 최신 기능 안정 배포
+6 | 2 | CI/CD 파이프라인 구축 및 자격증명 안전 관리 | 2 | evan.kim | 배포 자동화 및 인증정보 안전화
+6 | 3 | S3 backend, DynamoDB 코드 작성 | 2 | evan.kim | 상태파일 백엔드 구성
+6 | 4 | 쿠버네티스 도입 | 3 | evan.kim | Kubernetes 기반 운영 준비
+7 | 1 | EKS 클러스터 구조 설계안 작성 | 2 | evan.kim | Kubernetes 클러스터 설계
+7 | 2 | Terraform에 EKS 코드 작성 | 2 | evan.kim | EKS 인프라 코드화
+7 | 3 | CloudWatch 및 CloudTrail, Billing Alarm 설정 | 3 | evan.kim | 모니터링 및 경보 설정
+7 | 4 | 서비스 헬스 체크 및 알람 정책 설정 | 2 | evan.kim | 장애 감지 및 자동 대응 설정
+8 | 1 | v3 배포 | 1 | evan.kim | 기능/성능 개선 반영 배포
+8 | 2 | 코드 리팩토링, 문서화 | 2 | evan.kim | 코드 품질 개선 및 문서화
+8 | 3 | EKS로 전환 | 2 | evan.kim | EC2에서 Kubernetes로 전환
+8 | 4 | EKS 모니터링 도구 구성 (Prometheus, Grafana) | 2 | evan.kim | 리소스/트래픽 모니터링 구축
+8 | 5 | 총 비용 산정 | 2 | evan.kim | 온프레미스, EC2, EKS 비용 비교 분석
+9 | 1 | 부하 테스트 준비 | 3 | evan.kim | EKS 환경 부하 테스트
+9 | 2 | 운영 안정화 및 최종 발표 준비 | 3 | evan.kim | 운영 점검 및 결과 정리
 
-**플래닝 포인트: 0**
+**플래닝 포인트 총합: 78**
 
 <br />
 
@@ -256,11 +313,7 @@
 
 <br />
 
-## evan(Cloud)
 
-
-
-**플래닝 포인트: 14**
                                         
 
 
