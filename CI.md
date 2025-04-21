@@ -1,134 +1,151 @@
-
 <h1>2단계: CI(지속적 통합) 파이프라인 구축 설계</h1>
-
-### 1) **휴먼 에러 감소**
-
-“Koco”는 챗봇, 해설 페이지, 문제 관리 기능이 유기적으로 연결되어 있어 수작업 실수가 전체 서비스 오류로 이어질 수 있습니다.
-
-CI 도입 이전, 배포 10회 중 약 3회(30%)는 테스트 누락 또는 잘못된 파일 업로드로 인해 운영 중 오류가 발생했습니다.
-
----
-
-### 2) **속도 개선**
-
-기존에는 로컬 빌드 → 테스트 → 배포 준비까지 약 30분 이상 소요되며, 반복 수정 시 평균 1시간 이상의 비효율이 발생했습니다.
-
-GitHub Actions 기반의 자동화 CI 도입 이후, 테스트 및 빌드까지 약 5~10분 이내로 단축되어 평균 작업 시간 70% 감소 효과를 얻었습니다.
-
----
-
-### 3) **반복 작업 자동화**
-
-매번 수동으로 빌드, 테스트, 파일 전송, 서버 반영까지 동일한 작업을 반복하는 구조였으며, 담당자의 피로도와 실수 가능성이 높았습니다.
-
-CI 적용 이후에는 코드 푸시만으로 자동 빌드·테스트가 수행되어, 개발자 기준 주 10회 이상 반복되던 작업이 완전히 제거되었습니다.
-
----
-
-### 4) **안전성 및 효율성 확보**
-
-SCP 및 SSH 기반 수동 배포는 실서버 접근 권한이 필요해 보안상 위험 요소가 있었으며, 권한 분쟁과 운영 환경 오염 가능성도 존재했습니다.
-
-CI 파이프라인 도입 이후, 서버 접근 없이 코드 기반으로 자동 실행되며, 실 서버 변경 없이 테스트만으로 사전 검증이 가능해졌습니다.
-
----
-
-### 5) **협업 향상**
-
-PR마다 일관된 테스트와 품질 검증이 자동 수행되어, 팀원 간 기준 차이 없이 병합 전 코드 품질을 확인할 수 있습니다.
-
-도입 이후 PR당 평균 리뷰 소요 시간이 20분 이상 단축되었고, 테스트 실패율은 약 40%에서 5% 이하로 개선되었습니다.
-
----
-
-<h3>GitHub Actions를 CI 도구로 선택한 이유</h3>
+<h2>1) 휴먼 에러 감소</h2>
+<p>&quot;Koco&quot;는 챗봇, 해설 페이지, 문제 관리 기능이 유기적으로 연결된 구조입니다.</p>
+<p><strong>수작업 실수</strong>가 전체 서비스 오류로 이어질 수 있는 리스크가 존재했습니다.</p>
+<ul>
+<li>CI 도입 이전: 배포 10회 중 약 3회(30%) 테스트 누락/잘못된 파일 업로드로 오류 발생</li>
+<li>자동화된 테스트 및 빌드를 통해 <strong>휴먼 에러를 근본적으로 차단</strong>할 수 있게 되었습니다.</li>
+</ul>
+<hr>
+<h2>2) 속도 개선</h2>
+<p>기존에는 로컬 빌드 → 테스트 → 배포 준비까지 <strong>약 30분 이상 소요</strong>되었고,</p>
+<p>반복 수정 시 <strong>1시간 이상 낭비</strong>되는 경우도 많았습니다.</p>
+<ul>
+<li>GitHub Actions 기반 CI 도입 이후, <strong>테스트 및 빌드 5~10분 이내 완료</strong></li>
+<li>평균 작업 시간이 <strong>70% 감소</strong>하여 개발 생산성이 대폭 향상되었습니다.</li>
+</ul>
+<hr>
+<h2>3) 반복 작업 자동화</h2>
+<p>이전에는 개발자가 직접:</p>
+<ul>
+<li>로컬 빌드</li>
+<li>수동 테스트</li>
+<li>서버 파일 전송</li>
+<li>서버 수동 재시작</li>
+</ul>
+<p>을 반복해야 했습니다.</p>
+<ul>
+<li>CI 적용 이후에는 <strong>코드 Push만으로 자동 빌드·테스트가 수행</strong></li>
+<li>주 10회 이상 반복되던 <strong>수동 작업을 완전히 제거</strong>했습니다.</li>
+</ul>
+<hr>
+<h2>4) 안전성 및 효율성 확보</h2>
+<p>기존에는 SCP/SSH 기반 수작업 배포로 인해:</p>
+<ul>
+<li>실서버 접근 권한 노출</li>
+<li>운영 환경 오염 위험</li>
+<li>권한 충돌</li>
+</ul>
+<p>등의 문제가 있었습니다.</p>
+<ul>
+<li>CI 파이프라인 도입 이후, <strong>서버 접근 없이 코드 기반 자동 검증</strong> 가능</li>
+<li>보안성과 효율성 모두 향상되었습니다.</li>
+</ul>
+<hr>
+<h2>5) 협업 향상</h2>
+<p>PR 생성 시 <strong>일관된 테스트와 품질 검증이 자동 수행</strong>되어:</p>
+<ul>
+<li>팀원 간 코드 품질 기준 차이 해소</li>
+<li>PR당 평균 리뷰 시간 <strong>20분 이상 단축</strong></li>
+<li>테스트 실패율 <strong>약 40% → 5% 이하</strong>로 개선</li>
+</ul>
+<hr>
+<h1>GitHub Actions를 CI 도구로 선택한 이유</h1>
 <ol>
-<li>
-<p><strong>GitHub 저장소를 그대로 활용 가능</strong></p>
-<p>Koco 프로젝트는 GitHub 기반으로 코드 버전 관리를 하고 있기 때문에, 별도의 외부 연동 없이 GitHub Actions를 통해 CI 파이프라인을 바로 구성할 수 있습니다.</p>
+<li><strong>GitHub 저장소 연동 최적화</strong>
+<ul>
+<li>별도 연동 없이 바로 <code>.github/workflows/*.yml</code> 설정만으로 자동화 가능</li>
+</ul>
 </li>
-<li>
-<p><strong>가볍고 빠른 초기 설정</strong></p>
-<p>Jenkins처럼 별도 서버를 띄우지 않아도 되고, 복잡한 인프라 없이 <code>.github/workflows/*.yml</code> 파일만으로 충분히 자동화를 구현할 수 있습니다.</p>
-<p>덕분에 <strong>단일 EC2 기반 경량 서비스</strong>에 적합합니다.</p>
+<li><strong>가볍고 빠른 초기 설정</strong>
+<ul>
+<li>Jenkins처럼 별도 서버 필요 없이 단일 EC2에서도 손쉽게 운영 가능</li>
+</ul>
 </li>
-<li>
-<p><strong>비용 효율</strong></p>
-<p>GitHub Actions는 public 저장소에 대해 <strong>완전 무료</strong>이며, private 저장소도 월 2,000분(무료 러너 시간) 범위 내에서 충분히 운영 가능합니다. private repo를 사용한다고 가정해도, 기본 러너 성능(2-core, 7GB RAM)은 현재 워크로드에 무리 없이 사용 가능하다고 판단했습니다.</p>
-<p>소규모 개발팀, 개인 프로젝트, 교육용 서비스에는 과금 걱정 없이 안정적으로 사용할 수 있기에 5분 정도의 ci 속도를 가정해 하루 10번의 커밋도 충분히 감당가능하다고 판단해 프로젝트에 사용했습니다.</p>
+<li><strong>비용 효율</strong>
+<ul>
+<li>public 저장소 무료 / private 저장소도 월 2,000분 무료</li>
+<li>소규모 프로젝트에서는 추가 비용 없이 운영 가능</li>
+</ul>
 </li>
-<li>
-<p><strong>생태계와 문서, 예제 풍부</strong></p>
-<p>GitHub Actions는 GitHub 사용자라면 가장 많이 접하는 기본 CI 도구이기 때문에,</p>
-<p>국내외 실사용 예제와 템플릿이 많고, Troubleshooting 자료도 풍부해 팀원 간 학습 비용이 낮습니다.</p>
+<li><strong>풍부한 생태계와 문서</strong>
+<ul>
+<li>예제, 템플릿, Troubleshooting 자료가 풍부하여 학습 비용 낮음</li>
+</ul>
 </li>
 </ol>
 <hr>
-<h3>SVN이 있는데도 GitHub를 선택한 이유</h3>
-<ol>
-<li>
-<p><strong>koco는 기능 단위 개발·병합이 많은 프로젝트</strong>입니다.</p>
-<p>GitHub는 분산형 버전 관리 시스템(DVCS)인 Git을 기반으로 하며, 브랜치를 자유롭게 만들고 병합할 수 있어 기능 단위 개발 전략(Git Flow)에 최적화되어 있습니다.</p>
-</li>
-<li>
-<p>SVN은 중앙집중형 모델(CVCS)로, 브랜치 생성과 병합이 무겁고 충돌 위험이 높으며, 협업·기능 분리·PR 리뷰 프로세스 구현이 어렵습니다.</p>
-<p>그에 비해 GitHub는 브랜치별 테스트, PR 리뷰, 이슈 연동 등 협업에 최적화된 도구들을 제공합니다.</p>
-</li>
-<li>
-<p><strong>koco는 기능 브랜치 → dev → main 순의 브랜치 전략</strong>을 사용하고 있으며,</p>
-<p>GitHub 플랫폼을 통해 PR 기반 리뷰와 병합이 가능하기 때문에, SVN보다 GitHub가 훨씬 더 자연스러운 선택입니다.</p>
-</li>
-</ol>
+<h1>SVN이 있는데도 GitHub를 선택한 이유</h1>
+<ul>
+<li><strong>Koco는 기능 단위 개발·병합이 많은 프로젝트</strong>입니다.</li>
+<li>GitHub(Git)는 분산형 버전 관리로 기능 브랜치 기반 개발에 최적화되어 있습니다.</li>
+<li>SVN은 브랜치 생성·병합이 무겁고 협업 효율이 낮기 때문에 부적합했습니다.</li>
+<li>우리는 <strong>기능 브랜치 → develop → main</strong> 순으로 자연스러운 브랜치 전략을 구성했습니다.</li>
+</ul>
 <hr>
-<h3>다른 CI 도구를 사용하지 않은 이유</h3>
+<h1>다른 CI 도구를 사용하지 않은 이유</h1>
 
-도구 | 장점 | 단점 | 우리 서비스와 맞지 않는 이유
+도구 | 장점 | 단점 | 부적합 이유
 -- | -- | -- | --
-Jenkins | 오픈소스, 확장성 높음 | 설치·운영 인프라 필요, 러닝 커브 큼 | 단일 EC2에서 Jenkins 띄우는 건 오히려 과한 구조
-Travis CI | GitHub 연동 쉬움 | 요금제 제한, 느린 빌드 속도, 불안정 | 무료 플랜으로는 장기 운영 어려움
-CircleCI | 빠른 빌드 속도, 병렬 처리 | Docker 기반 설정 최적화, 복잡한 YAML | React/Spring/FastAPI가 폴더로 분리된 구조에 비해 구성 복잡도 증가
-GitLab CI | 자체 Runner 가능, GitLab 통합 | GitHub와 연동 어려움 | GitLab을 사용하지 않기 때문에 도입 비용이 큼
-Bitbucket Pipelines | Bitbucket 연동 가능 | 기능 제약, 설정 유연성 부족 | GitHub 플랫폼을 기반으로 하기 때문에 사용 불가
+Jenkins | 오픈소스, 유연성 | 설치, 운영 부담 큼 | 단일 EC2에 Jenkins는 과함
+Travis CI | GitHub 연동 쉬움 | 느린 속도, 요금제 제약 | 무료 플랜 운영 불가
+CircleCI | 빠른 빌드 | 복잡한 YAML 구조 | 서비스 구조에 비해 과복잡
+GitLab CI | GitLab 통합 | GitHub 연동 불편 | GitHub 기반 프로젝트라 부적합
+Bitbucket Pipelines | Bitbucket 최적화 | 기능 제한 | GitHub 사용 중이라 부적합
 
 
-<!-- notionvc: 114e17a4-a3e3-4a72-a2b1-9fd10a28928e -->
-
-<h3>브랜치 전략 및 트리거 정책</h3>
-
-브랜치 | 트리거 조건 | 수행 작업
--- | -- | --
-feature/* | PR 생성 시 | Lint, Unit Test
-develop | Push or PR 생성 시 | Lint, Unit Test, Integration Test
-main | Merge or Push 시 | Lint, 모든 테스트, Build, Artifact 저장
-
-
-## 파이프라인 주요 흐름
-
-1. **Checkout**: GitHub 저장소 코드 가져오기
-2. **정적 분석(Lint)**:
-    - FE: Prettier
-    - BE: Checkstyle
-    - AI: flake8
-3. **단위 테스트(Unit Test)**:
-    - FE: Jest
-    - BE: JUnit5
-    - AI: pytest
-4. **(선택) 통합 테스트(Integration Test)**:
-    - FE: Cypress (옵션)
-    - BE: Spring 환경 통합
-    - AI: pytest (API 통합 테스트)
-5. **커버리지 측정 목표** (선택):
-    - FE, BE, AI 모두 80% 이상 권장
-6. **결과 활용**:
-    - 빌드 성공/실패 여부 GitHub Checks로 확인
-    - 실패 시 Slack이나 Email로 알림 가능 (옵션 설정)
-    - README에 빌드 상태 배지 표시
-
----
-
-## `.github/workflows/ci.yml` 주요 구조
-
-```yaml
+<h3>브랜치 운영 흐름</h3>
+<ol>
+<li><code>feature/*</code>: 기능 개발 → PR 생성 시 Lint 및 Unit Test</li>
+<li><code>develop</code>: 통합 테스트 → Integration Test까지 수행</li>
+<li><code>main</code>: 운영 반영 → 모든 테스트, 빌드 후 최종 릴리즈</li>
+<li>필요 시 <code>hotfix/*</code> 브랜치로 긴급 수정 후 <code>main</code>에 병합</li>
+</ol>
+<blockquote>
+<p>PR 승인 요건: 모든 Lint와 Test가 통과해야 머지 가능</p>
+</blockquote>
+<hr>
+<h1>파이프라인 주요 흐름</h1>
+<ol>
+<li><strong>Checkout</strong>: 저장소 코드 가져오기</li>
+<li><strong>정적 분석(Lint)</strong>:
+<ul>
+<li>FE: Prettier</li>
+<li>BE: Checkstyle</li>
+<li>AI: flake8</li>
+</ul>
+</li>
+<li><strong>단위 테스트(Unit Test)</strong>:
+<ul>
+<li>FE: Jest</li>
+<li>BE: JUnit5</li>
+<li>AI: pytest</li>
+</ul>
+</li>
+<li><strong>통합 테스트(Integration Test) - 선택사항</strong>:
+<ul>
+<li>FE: Cypress</li>
+<li>BE: Spring 환경 통합 테스트</li>
+<li>AI: FastAPI 통합 테스트</li>
+</ul>
+</li>
+<li><strong>커버리지 목표</strong>:
+<ul>
+<li>전체 테스트 커버리지 80% 이상 권장</li>
+</ul>
+</li>
+<li><strong>결과 활용</strong>:
+<ul>
+<li>GitHub Checks로 결과 확인</li>
+<li>실패 시 Slack/Email 알림 가능</li>
+<li>README에 빌드 배지 표시</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h1><code>.github/workflows/ci.yml</code> 주요 구조</h1>
+<pre><code class="language-yaml">yaml
+복사편집
 name: CI Pipeline
 
 on:
@@ -142,92 +159,36 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
         with:
           node-version: '20'
-
-      - name: Set up Java
-        uses: actions/setup-java@v3
+      - uses: actions/setup-java@v3
         with:
           distribution: 'temurin'
           java-version: '17'
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
+      - uses: actions/setup-python@v4
         with:
           python-version: '3.10'
+      # Install dependencies and run Lint/Test per service...
 
-      # Install dependencies
-      - name: Install Frontend dependencies
-        working-directory: ./frontend
-        run: npm ci
-
-      - name: Install Backend dependencies
-        working-directory: ./backend
-        run: ./gradlew dependencies
-
-      - name: Install AI server dependencies
-        working-directory: ./ai-server
-        run: pip install -r requirements.txt
-
-      # Lint
-      - name: Run Frontend Lint (Prettier)
-        working-directory: ./frontend
-        run: npm run format:check
-
-      - name: Run Backend Lint (Checkstyle)
-        working-directory: ./backend
-        run: ./gradlew checkstyleMain checkstyleTest
-
-      - name: Run AI server Lint (flake8)
-        working-directory: ./ai-server
-        run: flake8 app
-
-      # Test
-      - name: Run Frontend Unit Test (Jest)
-        working-directory: ./frontend
-        run: npm run test:unit
-
-      - name: Run Backend Unit Test (JUnit5)
-        working-directory: ./backend
-        run: ./gradlew test
-
-      - name: Run AI server Unit Test (pytest)
-        working-directory: ./ai-server
-        run: pytest tests/unit
-
-      # Optional: E2E Test
-      - name: Run Frontend E2E Test (Cypress)
-        if: success()
-        working-directory: ./frontend
-        run: npm run test:e2e
-
-      - name: Run AI server Integration Test (pytest requests)
-        working-directory: ./ai-server
-        run: pytest tests/integration
-
-```
-## CI 파이프라인 흐름도
-
+</code></pre>
+<hr>
+<h1>CI 파이프라인 흐름도</h1>
 <img width="441" alt="image" src="https://github.com/user-attachments/assets/c118f998-ae1c-4f36-aa29-be95065fca4d" />
-
----
-
-## 빌드 성공 조건
-
-- 모든 **Lint**가 통과해야 함
-- 모든 **Unit Test**가 통과해야 함
-- 통합 테스트(E2E)는 선택사항이지만, 실패 시 주의 필요
-- 테스트 커버리지(80% 이상)가 만족되지 않으면 알림 설정 가능
-
----
-
-## CI 결과 활용 방안
-
-- GitHub Actions에서 빌드/테스트 결과를 PR에 자동 코멘트
-- 실패할 경우 Slack Webhook, Email 등을 통해 담당자에게 즉시 알림 가능
-- **[README.md](http://readme.md/)** 파일에 빌드 상태 배지를 표시하여 외부에서도 품질 상태를 확인할 수 있음
+<hr>
+<h1>빌드 성공 조건</h1>
+<ul>
+<li>모든 Lint 통과</li>
+<li>모든 Unit Test 통과</li>
+<li>(선택) 통합 테스트 성공</li>
+<li>커버리지 80% 이상 권장</li>
+</ul>
+<hr>
+<h1>CI 결과 활용 방안</h1>
+<ul>
+<li>GitHub PR에 자동 코멘트</li>
+<li>실패 시 Slack/Email 알림 발송 (옵션)</li>
+<li>README.md에 빌드 상태 배지 자동 표시</li>
+</ul>
+<!-- notionvc: ec94906e-339f-455e-8555-60781607f5bc -->
