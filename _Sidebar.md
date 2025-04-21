@@ -25,7 +25,7 @@
 <h1> 🔍 Review </h1>
 <ul>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Review">Review</a></li>
-  <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/k.-Retrospective">Retrospective</a></li>
+  <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Retrospective">Retrospective</a></li>
 </ul>
 
 <h1> 📝 Tech Spec </h1>
