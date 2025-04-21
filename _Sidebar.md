@@ -57,7 +57,7 @@
             FullStack Meeting
         </summary>
         <ul>
-            <li><a href=""></a></li>
+            <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Meeting-Minutes-Template">Template</a></li>
         </ul>
     </details>
     <details>
@@ -65,7 +65,7 @@
             AI Meeting
         </summary>
         <ul>
-            <li><a href=""></a></li>
+            <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Meeting-Minutes-Template">Template</a></li>
         </ul>
     </details>
     <details>
@@ -73,7 +73,7 @@
             Cloud Meeting
         </summary>
         <ul>
-            <li><a href=""></a></li>
+            <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Meeting-Minutes-Template">Template</a></li>
         </ul>
     </details>
     <details>
@@ -81,7 +81,7 @@
             Everyone Meeting
         </summary>
         <ul>
-            <li><a href=""></a></li>
+            <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Meeting-Minutes-Template">Template</a></li>
         </ul>
     </details>
 
