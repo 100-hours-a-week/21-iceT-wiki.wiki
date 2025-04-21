@@ -9,6 +9,6 @@ Licensed under the Apache License 2.0. See [LICENSE](https://www.apache.org/lice
 🐞 Report issues: [Issue Tracker](https://github.com/100-hours-a-week/21-iceT-ai/issues)  
 
 🤝 Contributing: See [CONTRIBUTING.md]()  
-Maintained by [@junn0s](https://github.com/junn0s) [@buhyun1](https://github.com/buhyun1)
+Maintained by [@buhyun1](https://github.com/buhyun1) [@junn0s](https://github.com/junn0s)
 
 💬 [Join Discord]()
