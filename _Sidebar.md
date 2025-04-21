@@ -18,7 +18,7 @@
 <ul>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Release%E2%80%90Planning">Release Planning</a></li>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Product%E2%80%90Backlog">Product Backlog</a></li>
-  <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/g.-Sprint%E2%80%90Planning">Sprint Planning</a></li>
+  <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Sprint%E2%80%90Planning">Sprint Planning</a></li>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/h.-Sprint%E2%80%90Backlog">Sprint Backlog</a></li>
 </ul>
 
