@@ -52,36 +52,5 @@
         </ul>
     </details>
 
-<h1> 📝 Meeting Minutes </h1>
-    <details>
-        <summary>
-            FullStack Meeting
-        </summary>
-        <ul>
-            
-        </ul>
-    </details>
-    <details>
-        <summary>
-            AI Meeting
-        </summary>
-        <ul>
-            
-        </ul>
-    </details>
-    <details>
-        <summary>
-            Cloud Meeting
-        </summary>
-        <ul>
-            
-        </ul>
-    </details>
-    <details>
-        <summary>
-            Everyone Meeting
-        </summary>
-        <ul>
-            
-        </ul>
-    </details>
+
+    
