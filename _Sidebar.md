@@ -63,7 +63,7 @@
         <ul>
             <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Meeting-Minutes-Template">Template</a></li>
             <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BCloud%5D-2025.04.21_1%EC%B0%A8">2025.04.21_1차</a></li>
-            <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BCloud%5D-2025.04.21_1%EC%B0%A8">2025.04.21_2차</a></li>
+            <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BCloud%5D-2025.04.21_2%EC%B0%A8">2025.04.21_2차</a></li>
         </ul>
     </details>
     <details>
