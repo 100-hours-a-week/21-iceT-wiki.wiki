@@ -31,7 +31,7 @@
 <h1> 📝 Tech Spec </h1>
 <ul>
   <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/FE-%EA%B8%B0%EC%88%A0-%EC%84%A4%EA%B3%84-%EB%AC%B8%EC%84%9C"> FE</a</li>
-<li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/l.-API%E2%80%90Docs"> API Docs</a</li>
+<li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/API%E2%80%90Docs"> API Docs</a</li>
 </ul>
 
 <h1> 💬 Meeting </h1>
