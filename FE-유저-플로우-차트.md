@@ -1,4 +1,4 @@
-![userflow drawio](https://github.com/user-attachments/assets/3acfaadc-0afa-43e7-92ac-1b37c98d2383)
+[![userflow drawio](https://github.com/user-attachments/assets/3acfaadc-0afa-43e7-92ac-1b37c98d2383)](https://github.com/user-attachments/assets/3acfaadc-0afa-43e7-92ac-1b37c98d2383)
 
 [🚀유저 플로우차트 바로가기](https://drive.google.com/file/d/18qzA4AvadRRKfkygZxUk7-v_PWGhcJNV/view?usp=sharing)
 
