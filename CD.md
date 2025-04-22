@@ -240,12 +240,6 @@
     ${{ secrets.SLACK_WEBHOOK_URL }}
 </code></pre>
 
-<hr>
-<h3>Slack 알림 담당자 지정</h3>
-<ul>
-  <li>Slack 발송 담당자: evan.kim</li>
-</ul>
-
 <h3>Slack 알림 키워드 정리</h3>
 <ul>
   <li>⚠️ 경고 (테스트 실패)</li>
@@ -254,7 +248,7 @@
   <li>🔥 긴급 (롤백)</li>
   <li>✅ 최종 완료 (QA 확정)</li>
 </ul>
-
+<hr>
 <h3>QA 체크리스트 템플릿</h3>
 <table border="1" cellspacing="0" cellpadding="5">
   <thead>
