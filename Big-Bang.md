@@ -157,10 +157,51 @@ server {
     }
 }
 ```
-
 ---
 
-### 6. 배포 절차 요약
+### 6. 수동 롤백 전략
+📑 전략 설명 : 
+> 배포 과정에서 문제가 발생할 경우, 사전에 백업해둔 버전으로 빠르게 복원하여 서비스 중단 시간을 최소화합니다. 특히 헬스체크(Healthcheck) 단계에서 응답 코드가 200 OK가 아닐 경우, 자동으로 이전 상태로 되돌리는 전략입니다.
+```bash
+#deploy.sh의 일부 코드
+
+if [ "$HEALTH" != "200" ]; then
+  echo "❌ 헬스체크 실패. 롤백 시작"
+
+  echo "🔁 프론트엔드 롤백"
+  rm -rf /var/www/html/*
+  cp -r $BACKUP_DIR/frontend/* /var/www/html/
+
+  echo "🔁 백엔드 롤백"
+  pkill -f 'java -jar'
+  cp $BACKUP_DIR/backend/app_rollback.jar $APP_DIR/backend/app.jar
+  nohup java -jar $APP_DIR/backend/app.jar --server.port=8080 > ~/logs/app.log 2>&1 &
+
+  echo "🔁 FastAPI 롤백"
+  pkill -f 'gunicorn'
+  cp $BACKUP_DIR/ai/app_rollback.py $APP_DIR/ai/app.py
+  cd $APP_DIR/ai
+  nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
+
+  exit 1
+fi
+```
+<br>
+
+**흐름 요약** 
+1. 헬스체크 실패 감지 (HTTP 200이 아닐 경우)
+
+2. 프론트엔드 정적 파일 롤백 (/var/www/html)
+
+3. 백엔드 Spring Boot JAR 교체 및 재시작
+
+4. AI 서버 (FastAPI) 코드 롤백 및 gunicorn 재시작
+
+5. Nginx 점검 페이지는 유지한 채 종료 (exit 1)
+   
+---
+
+### 7. 배포 절차 요약
 **1단계: 사전 점검 (17:00~18:00)**
 
 | 항목 | 담당자 | 체크 |
@@ -210,7 +251,7 @@ server {
 [5] 배포 완료 보고
 ```
 ---
-### 7. 배포 스크립트(deploy.sh)
+### 8. 배포 스크립트(deploy.sh)
 
 ```bash
 #!/bin/bash
@@ -298,7 +339,7 @@ echo "✅ 배포 성공 및 점검 모드 해제 완료!"
 
 ---
 
-### 8. 배포 체크리스트
+### 9. 배포 체크리스트
 
 | 단계 | 항목                    | 완료 | 담당자 | 비고                |
 |------|-------------------------|------|--------|---------------------|
@@ -387,7 +428,7 @@ echo "✅ 배포 성공 및 점검 모드 해제 완료!"
 
 ---
 
-### 4. 배포 전/후 상태 요약
+### 5. 배포 전/후 상태 요약
 
 | 단계 | 상태 |
 |------|------|
