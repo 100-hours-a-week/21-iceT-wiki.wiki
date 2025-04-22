@@ -1,7 +1,14 @@
-# 프로젝트 이름 Frontend Wiki
+# Koco Frontend Wiki
 
-### [서비스 바로가기](여기에_서비스_URL_삽입)
-[Frontend Repository](여기에_프론트엔드_레포_URL_삽입)
+### 📜 DOCS
+- [프론트엔드 레포지토리](https://github.com/100-hours-a-week/21-iceT-fe)
+
+- [기술 스택 선정](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/FE-%ED%85%8C%ED%81%AC-%EC%8A%A4%ED%8E%99-%EC%84%A4%EA%B3%84-%E2%80%90-%EC%9D%B8%EC%A6%9D)
+
+- [유저 플로우 차트](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/FE-%EC%9C%A0%EC%A0%80-%ED%94%8C%EB%A1%9C%EC%9A%B0-%EC%B0%A8%ED%8A%B8)
+
+- [테크 스펙 설계 - 인증](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/FE-%ED%85%8C%ED%81%AC-%EC%8A%A4%ED%8E%99-%EC%84%A4%EA%B3%84-%E2%80%90-%EC%9D%B8%EC%A6%9D)
+
 
 <br />
 
