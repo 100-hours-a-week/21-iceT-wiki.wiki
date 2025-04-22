@@ -414,7 +414,7 @@
 트리거 | main 브랜치에 태그(release-*)가 push되면 CD 시작
 아티팩트 다운로드 | CI에서 생성된 빌드 결과물(.jar, React build/, FastAPI/) 다운로드
 전송 | GCP VM에 ftp로 업로드
-Blue 버전 배포 준비 | 새 버전 디렉토리에 배치, systemd 서비스 준비
+신규 버전 배포 준비 | 새 버전 디렉토리에 배치, systemd 서비스 준비
 헬스 체크 | FastAPI와 SpringBoot API /health 호출 결과 확인
 트래픽 전환 (Nginx switch) | symlink 변경 또는 Nginx config 스왑 후 reload
 모니터링 | 10분간 응답 모니터링 후 문제 없으면 green 버전 제거
