@@ -393,7 +393,7 @@
 <p><strong>4. 외부 도구 설치 없이 바로 실행 가능</strong></p>
 <ul>
 <li>GitHub Actions는 GitHub 환경 내에서 바로 실행되므로, <strong>Jenkins처럼 별도 서버 구성 없이도 운영 가능</strong></li>
-<li>GCP VM 배포 시에도 <code>scp</code>, <code>ssh</code> 액션을 통해 <strong>간단하게 배포 자동화 구현 가능</strong></li>
+<li>AWS EC2배포 시에도 <code>scp</code>, <code>ssh</code> 액션을 통해 <strong>간단하게 배포 자동화 구현 가능</strong></li>
 </ul>
 <hr>
 <p><strong>5. 비용 효율성과 GitHub 연동성</strong></p>
@@ -407,7 +407,7 @@
 -- | --
 트리거 | main 브랜치에 태그(release-*)가 push되면 CD 시작
 아티팩트 다운로드 | CI에서 생성된 빌드 결과물(.jar, React build/, FastAPI/) 다운로드
-전송 | GCP VM에 ftp로 업로드
+전송 | AWS EC2에 ftp로 업로드
 신규 버전 배포 준비 | 새 버전 디렉토리에 배치, systemd 서비스 준비
 헬스 체크 | FastAPI와 SpringBoot API /health 호출 결과 확인
 트래픽 전환 (Nginx switch) | symlink 변경 또는 Nginx config 스왑 후 reload
@@ -429,7 +429,7 @@
       - 'release-*'
 </code></pre>
 <ul>
-<li><code>release-</code>로 시작하는 태그(ex. <code>release-v1.0</code>)를 푸시하면 자동으로 CD 파이프라인이 실행돼서 GCP 서버에 배포가 진행</li>
+<li><code>release-</code>로 시작하는 태그(ex. <code>release-v1.0</code>)를 푸시하면 자동으로 CD 파이프라인이 실행돼서 AWS 서버에 배포가 진행</li>
 </ul>
 <h3>CD 스크립트 (React)</h3>
 <pre><code class="language-yaml">
@@ -441,18 +441,18 @@
 - name: Deploy React via SSH
   uses: appleboy/scp-action@v0.1.1
   with:
-    host: ${{ secrets.GCP_HOST }}
+    host: ${{ secrets.AWS_HOST }}
     username: ubuntu
-    key: ${{ secrets.GCP_SSH_KEY }}
+    key: ${{ secrets.AWS_SSH_KEY }}
     source: &quot;frontend/build/&quot;
     target: &quot;/home/ubuntu/deployments/react-build/&quot;
 
 - name: Replace Nginx Static Files
   uses: appleboy/ssh-action@master
   with:
-    host: ${{ secrets.GCP_HOST }}
+    host: ${{ secrets.AWS_HOST }}
     username: ubuntu
-    key: ${{ secrets.GCP_SSH_KEY }}
+    key: ${{ secrets.AWS_SSH_KEY }}
     script: |
       sudo rm -rf /var/www/html/*
       sudo cp -r /home/ubuntu/deployments/react-build/* /var/www/html/
@@ -467,18 +467,18 @@
 - name: Deploy via SSH
   uses: appleboy/scp-action@v0.1.1
   with:
-    host: ${{ secrets.GCP_HOST }}
+    host: ${{ secrets.AWS_HOST }}
     username: ubuntu
-    key: ${{ secrets.GCP_SSH_KEY }}
+    key: ${{ secrets.AWS_SSH_KEY }}
     source: &quot;build/libs/myapp.jar&quot;
     target: &quot;/home/ubuntu/deployments/myapp-blue.jar&quot;
 
 - name: Run Remote Deploy Script
   uses: appleboy/ssh-action@master
   with:
-    host: ${{ secrets.GCP_HOST }}
+    host: ${{ secrets.AWS_HOST }}
     username: ubuntu
-    key: ${{ secrets.GCP_SSH_KEY }}
+    key: ${{ secrets.AWS_SSH_KEY }}
     script: |
       sudo systemctl stop spring.service
       sudo cp /home/ubuntu/deployments/myapp-blue.jar /opt/myapp/app.jar
@@ -493,18 +493,18 @@
 - name: Deploy FastAPI via SSH
   uses: appleboy/scp-action@v0.1.1
   with:
-    host: ${{ secrets.GCP_HOST }}
+    host: ${{ secrets.AWS_HOST }}
     username: ubuntu
-    key: ${{ secrets.GCP_SSH_KEY }}
+    key: ${{ secrets.AWS_SSH_KEY }}
     source: &quot;fastapi/&quot;
     target: &quot;/home/ubuntu/deployments/fastapi-blue/&quot;
 
 - name: Run FastAPI Deploy Script
   uses: appleboy/ssh-action@master
   with:
-    host: ${{ secrets.GCP_HOST }}
+    host: ${{ secrets.AWS_HOST }}
     username: ubuntu
-    key: ${{ secrets.GCP_SSH_KEY }}
+    key: ${{ secrets.AWS_SSH_KEY }}
     script: |
       sudo systemctl stop fastapi.service
       sudo rm -rf /opt/fastapi/*
@@ -557,8 +557,8 @@ sudo systemctl reload nginx
 <ul>
 <li>GitHub Secrets 사용:
 <ul>
-<li><code>GCP_HOST</code></li>
-<li><code>GCP_SSH_KEY</code></li>
+<li><code>AWS_HOST</code></li>
+<li><code>AWS_SSH_KEY</code></li>
 </ul>
 </li>
 <li>서비스 내부 환경변수는 <code>.env</code> 파일이 아닌 systemd 환경 설정 파일로 관리</li>
