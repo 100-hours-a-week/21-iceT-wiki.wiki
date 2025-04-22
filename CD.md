@@ -169,107 +169,91 @@
 </table>
 <p><strong>키워드:</strong> 스테이징 자동화 → 운영 승인 → Blue-Green/카나리 배포 → QA → 모니터링 → 확정 or 롤백 대응</p>
 <br>
-<h3>Slack 스크립트</h3>
-<h3>1. 스테이징 자동화 테스트 실패 시 배포 차단 알림</h3>
-  <pre>
-:warning: [스테이징 자동화 테스트 실패]
+<hr>
+<h3>Slack 알림 흐름</h3>
+<ul>
+  <li>스테이징 자동화 테스트 실패 시: Slack 알림 발송</li>
+  <li>스테이징 테스트 성공 시: 운영 배포 승인 요청 Slack 알림</li>
+  <li>운영 배포 시작 시: Slack 알림 발송</li>
+  <li>운영 배포 성공 시: Slack 알림 발송</li>
+  <li>헬스체크 실패/긴급 롤백 발생 시: 긴급 롤백 Slack 알림</li>
+  <li>최종 QA 완료 후 배포 확정: Slack 알림 발송</li>
+</ul>
 
-- 환경: 스테이징
-- 실패 사유: 자동화 테스트 실패
-- 시간: {yyyy-mm-dd HH:MM}
-- 조치: 운영 배포 자동 차단
-- 담당자 확인 요청: QA 팀
+<h3>GitHub Actions - Slack 발송 스크립트</h3>
 
-⚡ 문제를 해결한 후 재배포를 진행해주세요.
-  </pre>
+<h4>Slack Webhook 설정</h4>
+<ul>
+  <li>Slack Incoming Webhook을 생성하여 GitHub Secrets에 <code>SLACK_WEBHOOK_URL</code>로 저장</li>
+</ul>
 
-  <h3>2. 스테이징 자동화 테스트 성공 시 운영 배포 승인 요청 알림</h3>
-  <pre>
-:rocket: [스테이징 테스트 성공 - 운영 배포 승인 요청]
+<h4>Slack 발송 스크립트 (curl 이용)</h4>
 
-- 환경: 스테이징
-- 테스트 결과: 성공
-- 시간: {yyyy-mm-dd HH:MM}
-- 다음 단계: 운영 배포 승인 요청 필요
+<h5>스테이징 자동화 테스트 실패 시 알림</h5>
+<pre><code>- name: Slack 알림 - 스테이징 테스트 실패
+  if: failure()
+  run: |
+    curl -X POST -H 'Content-type: application/json' \
+    --data '{"text":"⚠️ [스테이징 테스트 실패] - 배포가 차단되었습니다."}' \
+    ${{ secrets.SLACK_WEBHOOK_URL }}
+</code></pre>
 
-✅ 담당자(운영팀)께서는 운영 배포 승인 여부를 결정해주세요.
-  </pre>
+<h5>스테이징 자동화 테스트 성공 시 운영 배포 승인 요청 알림</h5>
+<pre><code>- name: Slack 알림 - 운영 배포 승인 요청
+  if: success()
+  run: |
+    curl -X POST -H 'Content-type: application/json' \
+    --data '{"text":"🚀 [스테이징 테스트 성공] 운영 배포 승인 요청을 해주세요."}' \
+    ${{ secrets.SLACK_WEBHOOK_URL }}
+</code></pre>
 
-  <h3>3. 배포 시작 시 알림</h3>
-  <pre>
-:rocket: [운영 배포 시작 알림]
+<h5>운영 배포 시작 알림</h5>
+<pre><code>- name: Slack 알림 - 운영 배포 시작
+  run: |
+    curl -X POST -H 'Content-type: application/json' \
+    --data '{"text":"🚀 [운영 배포 시작] 배포를 시작합니다."}' \
+    ${{ secrets.SLACK_WEBHOOK_URL }}
+</code></pre>
 
-- 배포 환경: 운영
-- 배포 버전: {버전 정보 or Git Commit Hash}
-- 배포 방식: {Blue-Green / 카나리}
-- 시작 시간: {yyyy-mm-dd HH:MM}
+<h5>운영 배포 성공 알림</h5>
+<pre><code>- name: Slack 알림 - 운영 배포 완료
+  run: |
+    curl -X POST -H 'Content-type: application/json' \
+    --data '{"text":"🎉 [운영 배포 완료] QA를 시작해주세요."}' \
+    ${{ secrets.SLACK_WEBHOOK_URL }}
+</code></pre>
 
-🚀 운영 배포가 시작되었습니다.
-Slack 모니터링 및 초기 QA를 준비해주세요.
-  </pre>
+<h5>헬스체크 실패 및 긴급 롤백 알림</h5>
+<pre><code>- name: Slack 알림 - 헬스체크 실패 및 롤백
+  if: failure()
+  run: |
+    curl -X POST -H 'Content-type: application/json' \
+    --data '{"text":"🔥 [운영 헬스체크 실패] 긴급 롤백을 수행합니다!"}' \
+    ${{ secrets.SLACK_WEBHOOK_URL }}
+</code></pre>
 
-  <h3>4. 배포 완료 알림</h3>
-  <pre>
-:tada: [운영 배포 완료 알림]
+<h5>최종 QA 완료 후 배포 확정 알림</h5>
+<pre><code>- name: Slack 알림 - 최종 배포 확정
+  run: |
+    curl -X POST -H 'Content-type: application/json' \
+    --data '{"text":"✅ [운영 배포 확정] 서비스가 정상 운영 중입니다."}' \
+    ${{ secrets.SLACK_WEBHOOK_URL }}
+</code></pre>
 
-- 배포 환경: 운영
-- 배포 버전: {버전 정보 or Git Commit Hash}
-- 완료 시간: {yyyy-mm-dd HH:MM}
-- 배포 방식: {Blue-Green / 카나리}
+<hr>
+<h3>Slack 알림 담당자 지정</h3>
+<ul>
+  <li>Slack 발송 담당자: evan.kim</li>
+</ul>
 
-✅ 배포가 성공적으로 완료되었습니다.
-담당자는 운영 QA를 즉시 시작해주세요!
-  </pre>
-
-  <h3>5. 이상 발생 시 긴급 롤백 or 핫픽스 대응 알림</h3>
-  <pre>
-:fire: [운영 이상 감지 - 긴급 대응]
-
-- 감지된 문제: {문제 간단 요약}
-- 발견 시간: {yyyy-mm-dd HH:MM}
-- 현재 조치: 긴급 롤백 or 핫픽스 대응 중
-- 대응 담당자: {담당자 이름}
-
-⚠️ 빠른 복구를 위해 전원 주의 집중 바랍니다.
-  </pre>
-
-  <h3>6. 배포 확정 알림</h3>
-  <pre>
-:white_check_mark: [운영 배포 확정 알림]
-
-- 환경: 운영
-- 최종 확인 시간: {yyyy-mm-dd HH:MM}
-- 최종 점검 결과: 이상 없음
-- 최종 배포 상태: 확정 완료
-
-🎯 최종 점검 완료. 해당 버전이 정상 운영 중입니다.
-  </pre>
-
-  <h3>7. Health Check 실패 알림</h3>
-  <pre>
-:x: [Health Check 실패]
-
-- 배포 환경: {스테이징/운영}
-- 실패 시점: {yyyy-mm-dd HH:MM}
-- 체크 대상: {서비스 이름 또는 경로}
-- 응답 상태: {에러 코드 또는 장애 요약}
-
-⚠️ 배포가 자동 중단되었습니다.
-운영팀 긴급 확인 필요합니다.
-  </pre>
-
-  <h3>8. Health Check 성공 알림</h3>
-  <pre>
-:heartbeat: [Health Check 성공]
-
-- 배포 환경: {스테이징/운영}
-- 성공 시점: {yyyy-mm-dd HH:MM}
-- 체크 대상: {서비스 이름 또는 경로}
-- 응답 상태: 200 OK
-
-✅ 서비스가 정상 상태로 Health Check를 통과했습니다.
-배포 진행을 계속합니다.
-  </pre>
+<h3>Slack 알림 키워드 정리</h3>
+<ul>
+  <li>⚠️ 경고 (테스트 실패)</li>
+  <li>🚀 시작 (배포 시작)</li>
+  <li>🎉 성공 (배포 완료)</li>
+  <li>🔥 긴급 (롤백)</li>
+  <li>✅ 최종 완료 (QA 확정)</li>
+</ul>
 
 <h3>QA 체크리스트 템플릿</h3>
 <table border="1" cellspacing="0" cellpadding="5">
