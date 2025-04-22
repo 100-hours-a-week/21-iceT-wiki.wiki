@@ -159,8 +159,8 @@ server {
 ```
 ---
 
-###<h1>6. 수동 롤백 전략</h1>
-<h2>1) 전략 설명</h2>
+<h3>6. 수동 롤백 전략</h3>
+<h3>1) 전략 설명</h3>
 <ul>
 <li>배포 과정 중 헬스체크(Healthcheck) 실패 시, 자동 또는 수동으로 <strong>이전 버전으로 롤백</strong>하는 전략입니다.</li>
 <li>서비스 중단 시간을 최소화하고, 빠르게 정상 상태로 복원하는 것이 목표입니다.</li>
@@ -169,15 +169,54 @@ server {
 <p>특히 HTTP 응답 코드가 200 OK가 아닌 경우, 즉시 롤백을 수행합니다.</p>
 </blockquote>
 <hr>
-<h2>2) 준비 사항</h2>
+<h3>2) 준비 사항</h3>
 
 항목 | 내용
 -- | --
 소스 백업 | 배포 전 이전 버전(backup) 과 신규 버전(new) 을 별도 디렉토리에 백업
-디렉토리 구조 | /var/www/old_version/, /var/www/new_version/
+디렉토리 구조 | /var/www/old_version/<br> /var/www/new_version/
 Nginx 설정 | 업스트림(upstream) 스위치 스크립트 준비
 긴급 대비책 | 실패 시 서비스 점검 페이지(maintenance.html) 띄울 준비
 수동 명령어 | scp 복사 / nginx 리로드 / 프로세스 재시작 스크립트 준비
+### 3) 롤백 스크립트 예시
+
+```bash
+# deploy.sh 일부 발췌
+
+if [ "$HEALTH" != "200" ]; then
+  echo "헬스체크 실패. 롤백 시작"
+
+  # 1. 프론트엔드 롤백
+  echo "프론트엔드 롤백"
+  rm -rf /var/www/html/*
+  cp -r $BACKUP_DIR/frontend/* /var/www/html/
+
+  # 2. 백엔드(Spring Boot) 롤백
+  echo "백엔드 롤백"
+  pkill -f 'java -jar'
+  cp $BACKUP_DIR/backend/app_rollback.jar $APP_DIR/backend/app.jar
+  nohup java -jar $APP_DIR/backend/app.jar --server.port=8080 > ~/logs/app.log 2>&1 &
+
+  # 3. AI 서버(FastAPI) 롤백
+  echo "FastAPI 롤백"
+  pkill -f 'gunicorn'
+  cp $BACKUP_DIR/ai/app_rollback.py $APP_DIR/ai/app.py
+  cd $APP_DIR/ai
+  nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
+
+  # 4. 종료
+  exit 1
+```
+
+<h3>4) 롤백 전체 흐름 요약</h3>
+
+단계 | 설명
+-- | --
+1 | 헬스체크 실패 감지 (HTTP 200 아님)
+2 | 프론트엔드 정적 파일 롤백 (/var/www/html 복구)
+3 | 백엔드(Spring Boot) JAR 교체 및 재시작
+4 | AI 서버(FastAPI) 코드 롤백 및 Gunicorn 재시작
+5 | 시스템 종료 및 점검 페이지 유지 (exit 1)
 
 ---
 
