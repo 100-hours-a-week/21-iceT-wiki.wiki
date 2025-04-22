@@ -1,6 +1,6 @@
 # 1단계: Big Bang 방식 수작업 배포 설계
 
-## 🧐 Big Bang 배포 방식: 도입 배경 및 한계 분석
+## Big Bang 배포 방식: 도입 배경 및 한계 분석
 
 ### 1. 도입 배경 (왜 Big Bang 배포를 선택했는가?)
 
@@ -22,7 +22,7 @@
 
 아래와 같은 순서로 **수작업 기반 Big Bang 배포**를 진행하려고 합니다:
 
-#### 💡 배포 절차 요약
+#### 배포 절차 요약
 
 1. 로컬에서 각각의 서비스(React, Spring Boot, FastAPI)를 빌드  
 2. AWS 서버에 SSH 접속  
@@ -87,7 +87,7 @@
 
 ---
 
-## 📝 배포 절차 설명서 (Manual Deployment Guide)
+## 배포 절차 설명서 (Manual Deployment Guide)
 
 ### 1. 기본 배포 일정
 
@@ -132,11 +132,11 @@
 
 ### 5. 다운 타임 발생 시 혹은 배포 실패 시 시나리오 - HTML Maintenance Page
 
-#### 📌 목적
+#### 목적
 배포 중 다운타임이 발생하거나 서버가 정상 작동하지 않을 경우, 사용자에게 서비스 점검 안내 페이지(공지사항)를 표시하여 사용자 혼란을 방지합니다.
 
 
-#### 📁 디렉토리 구조
+#### 디렉토리 구조
 
 ```bash
 /var/www/html/
@@ -145,7 +145,7 @@
 
 ```
 
-#### 📄 nginx.conf
+#### nginx.conf
 ```
 server {
     listen 80;
@@ -159,46 +159,26 @@ server {
 ```
 ---
 
-### 6. 수동 롤백 전략
-📑 전략 설명 : 
-> 배포 과정에서 문제가 발생할 경우, 사전에 백업해둔 버전으로 빠르게 복원하여 서비스 중단 시간을 최소화합니다. 특히 헬스체크(Healthcheck) 단계에서 응답 코드가 200 OK가 아닐 경우, 자동으로 이전 상태로 되돌리는 전략입니다.
-```bash
-#deploy.sh의 일부 코드
+###<h1>6. 수동 롤백 전략</h1>
+<h2>1) 전략 설명</h2>
+<ul>
+<li>배포 과정 중 헬스체크(Healthcheck) 실패 시, 자동 또는 수동으로 <strong>이전 버전으로 롤백</strong>하는 전략입니다.</li>
+<li>서비스 중단 시간을 최소화하고, 빠르게 정상 상태로 복원하는 것이 목표입니다.</li>
+</ul>
+<blockquote>
+<p>특히 HTTP 응답 코드가 200 OK가 아닌 경우, 즉시 롤백을 수행합니다.</p>
+</blockquote>
+<hr>
+<h2>2) 준비 사항</h2>
 
-if [ "$HEALTH" != "200" ]; then
-  echo "❌ 헬스체크 실패. 롤백 시작"
+항목 | 내용
+-- | --
+소스 백업 | 배포 전 이전 버전(backup) 과 신규 버전(new) 을 별도 디렉토리에 백업
+디렉토리 구조 | /var/www/old_version/, /var/www/new_version/
+Nginx 설정 | 업스트림(upstream) 스위치 스크립트 준비
+긴급 대비책 | 실패 시 서비스 점검 페이지(maintenance.html) 띄울 준비
+수동 명령어 | scp 복사 / nginx 리로드 / 프로세스 재시작 스크립트 준비
 
-  echo "🔁 프론트엔드 롤백"
-  rm -rf /var/www/html/*
-  cp -r $BACKUP_DIR/frontend/* /var/www/html/
-
-  echo "🔁 백엔드 롤백"
-  pkill -f 'java -jar'
-  cp $BACKUP_DIR/backend/app_rollback.jar $APP_DIR/backend/app.jar
-  nohup java -jar $APP_DIR/backend/app.jar --server.port=8080 > ~/logs/app.log 2>&1 &
-
-  echo "🔁 FastAPI 롤백"
-  pkill -f 'gunicorn'
-  cp $BACKUP_DIR/ai/app_rollback.py $APP_DIR/ai/app.py
-  cd $APP_DIR/ai
-  nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
-
-  exit 1
-fi
-```
-<br>
-
-**흐름 요약** 
-1. 헬스체크 실패 감지 (HTTP 200이 아닐 경우)
-
-2. 프론트엔드 정적 파일 롤백 (/var/www/html)
-
-3. 백엔드 Spring Boot JAR 교체 및 재시작
-
-4. AI 서버 (FastAPI) 코드 롤백 및 gunicorn 재시작
-
-5. Nginx 점검 페이지는 유지한 채 종료 (exit 1)
-   
 ---
 
 ### 7. 배포 절차 요약
@@ -236,7 +216,7 @@ fi
 | 로그 확인           | 전체   | `tail -f`, `journalctl -u 서비스명` 등으로 오류 여부 확인 |
 | 롤백 여부 확인      | 전체   | 백업본 복구 여부, 롤백 스크립트 정상 작동 확인 |
 
-#### 💡 전체 단계 요약
+#### 전체 단계 요약
 ```
 [1] 프론트 및 백엔드 코드를 로컬에서 빌드
 [2] SCP를 통해 EC2 서버에 빌드 산출물 혹은 코드 업로드
@@ -262,17 +242,17 @@ MAINTENANCE_MARKER="/var/www/html/MAINTENANCE_MODE"
 NGINX_CONF_TEST="nginx -t"
 NGINX_RELOAD="systemctl reload nginx"
 
-# ✅ 점검 모드 ON
+# 점검 모드 ON
 echo "[STEP 1] 점검 모드 활성화..."
 touch $MAINTENANCE_MARKER
 $NGINX_CONF_TEST && $NGINX_RELOAD
 
-echo "🛑 기존 프로세스 종료"
+echo "기존 프로세스 종료"
 pkill -f 'java -jar' || true
 pkill -f 'gunicorn' || true
 sudo systemctl stop nginx || true
 
-echo "📦 백업 수행"
+echo "백업 수행"
 # 프론트엔드
 cp -r /var/www/html/* $BACKUP_DIR/frontend/ # 롤백용
 
@@ -282,7 +262,7 @@ cp $APP_DIR/backend/app.jar $BACKUP_DIR/backend/app_rollback.jar  # 롤백용
 # FastAPI
 cp $APP_DIR/ai/app.py $BACKUP_DIR/ai/app_rollback.py  # 롤백용
 
-echo "🚀 서비스 실행"
+echo "서비스 실행"
 nohup java -jar $APP_DIR/backend/app.jar > ~/logs/app.log 2>&1 &
 nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
 sudo systemctl start nginx
@@ -291,11 +271,11 @@ MAX_RETRY=3
 RETRY=0
 HEALTH=0
 
-echo "🔍 헬스체크 수행 중..."
+echo "헬스체크 수행 중..."
 while [ $RETRY -lt $MAX_RETRY ]; do # 재시도 3회까지 가능
   sleep 5
   HEALTH=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/healthcheck) # 헬스 체크 api
-  echo "📡 응답 코드: $HEALTH (시도 ${RETRY}/${MAX_RETRY})"
+  echo "응답 코드: $HEALTH (시도 ${RETRY}/${MAX_RETRY})"
 
   if [ "$HEALTH" = "200" ]; then
     break
@@ -305,18 +285,18 @@ while [ $RETRY -lt $MAX_RETRY ]; do # 재시도 3회까지 가능
 done
 
 if [ "$HEALTH" != "200" ]; then
-  echo "❌ 헬스체크 실패. 롤백 시작"
+  echo "헬스체크 실패. 롤백 시작"
 
-  echo "🔁 프론트엔드 롤백"
+  echo "프론트엔드 롤백"
   rm -rf /var/www/html/*
   cp -r $BACKUP_DIR/frontend/* /var/www/html/
 
-  echo "🔁 백엔드 롤백"
+  echo "백엔드 롤백"
   pkill -f 'java -jar'
   cp $BACKUP_DIR/backend/app_rollback.jar $APP_DIR/backend/app.jar
   nohup java -jar $APP_DIR/backend/app.jar --server.port=8080 > ~/logs/app.log 2>&1 &
 
-  echo "🔁 FastAPI 롤백"
+  echo "FastAPI 롤백"
   pkill -f 'gunicorn'
   cp $BACKUP_DIR/ai/app_rollback.py $APP_DIR/ai/app.py
   cd $APP_DIR/ai
@@ -325,14 +305,14 @@ if [ "$HEALTH" != "200" ]; then
   exit 1
 fi
 
-echo "✅ 배포 및 헬스체크 성공"
+echo "배포 및 헬스체크 성공"
 
-# ✅ 점검 모드 OFF
+# 점검 모드 OFF
 echo "[STEP 6] 점검 모드 해제..."
 rm -f $MAINTENANCE_MARKER
 $NGINX_CONF_TEST && $NGINX_RELOAD
 
-echo "✅ 배포 성공 및 점검 모드 해제 완료!"
+echo "배포 성공 및 점검 모드 해제 완료!"
 
 ```
 
@@ -353,7 +333,7 @@ echo "✅ 배포 성공 및 점검 모드 해제 완료!"
 
 ---
 
-## ✍🏻 구성도 및 기술 명세
+## 구성도 및 기술 명세
 
 ### 1. 구성도
 
@@ -403,14 +383,14 @@ echo "✅ 배포 성공 및 점검 모드 해제 완료!"
 | 추천 시나리오 | **대규모 트래픽**, 복잡한 마이크로서비스, 하이브리드/멀티 클라우드 전략 | **데이터 분석**, 머신러닝 모델 학습/배포, 빠른 MVP 구축 |
 | 우리 서비스 관점 | React, Spring Boot, FastAPI, MySQL 등 서비스 핵심 구성 → **안정적 서비스 운영 기반 마련** | 추후 AI 기능 도입 시, GPU 서버를 GCP에 구성하여 **AI 연산을 효율적으로 분리 운영** |
 
-#### 📝 부가 설명
+#### 부가 설명
 
 > 현재 **MVP 단계**에서는 빠른 개발과 안정적인 서비스 구성을 위해 **AWS를 메인 인프라**로 채택하여 프론트엔드, 백엔드, AI 서버 및 DB를 통합 구성합니다. 추후 AI 기능이 고도화되어 **GPU 자원**이 필요해질 경우, **GCP의 AI 특화 서비스**와 **GCP의 신규 회원 크레딧**을 활용하여 **AI 서버만 별도로 구성**할 계획입니다. 이를 통해 각 클라우드의 장점을 극대화하는 **멀티 클라우드 전략**을 실현할 수 있습니다.
 
 ---
 ### 4. T3 사용 이유
 
-### 📊 T3, T3a, T4g 인스턴스 비교표
+### T3, T3a, T4g 인스턴스 비교표
 
 | 항목                   | T3                         | T3a                        | T4g (Graviton2)              |
 |------------------------|----------------------------|----------------------------|------------------------------|
@@ -422,7 +402,7 @@ echo "✅ 배포 성공 및 점검 모드 해제 완료!"
 | 크레딧 기반 CPU 사용   | O                          | O                          | O                            |
 | 지원 OS 및 툴체인      | 광범위하게 지원            | 동일                       | 일부 x86용 패키지 미지원    |
 
-📌 최종 선택: **T3 인스턴스**  
+최종 선택: **T3 인스턴스**  
 > 이유: T4g가 성능·비용 면에서 유리하나, **라이브러리 호환성 문제**로 인해 현재 시스템과의 **안정적 통합**을 위해 x86 기반의 T3가 최적
 
 
