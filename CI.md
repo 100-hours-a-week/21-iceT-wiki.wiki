@@ -257,7 +257,7 @@ jobs:
       # Install dependencies and run Lint/Test per service...
 </code></pre>
 <h2>(4) 파이프라인 흐름도</h2>
-<img width="1415" alt="image" src="https://github.com/user-attachments/assets/f5cb1ccb-7221-41d6-b1e6-a67f4d4ecca2" />
+<img width="1420" alt="image" src="https://github.com/user-attachments/assets/fd8517a2-0483-4a89-a0f2-633ad033a1e6" />
 <h2>(5) 빌드 성공 조건</h2>
 <ul>
 <li>모든 Lint 통과</li>
