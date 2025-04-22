@@ -40,8 +40,7 @@
         &response_type=code` → (사용자 입력 완료) → [`[/oauth/kakao/callback](http://localhost:3000/oauth/kakao/callback)`](http://localhost:3000/oauth/kakao/callback)
     - `/oauth/kakao/callback` : 인가 코드를 받아 백엔드에 전송하기 위한 리다이렉트 url이자 로딩 페이지
         - **주요 기능**: 백엔드에 인가 코드 전송, 사용자에게는 로딩 중임이 보여짐
-        - **사용 컴포넌트
-**:
+        - **사용 컴포넌트**:
             - `Loading` (스피너, 로그인 중임을 나타내는 메시지를 담은 컴포넌트)
         - **라우팅**: `/oauth/kakao/callback` → (인가 코드 백엔드 전송, 백엔드에서 로그인 성공) → 최초 로그인일 경우 `/complete-profile` 로 이동, 최초로그인이 아닌 일반 사용자는 `/home` 으로 이동, 출제자의 경우 `/home/admin` 으로 이동
     - `/complete-profile` : 최초 로그인 사용자가 접속하는 페이지
