@@ -1,6 +1,6 @@
 # 1단계: Big Bang 방식 수작업 배포 설계
 
-## Big Bang 배포 방식: 도입 배경 및 한계 분석
+## 🧐 Big Bang 배포 방식: 도입 배경 및 한계 분석
 
 ### 1. 도입 배경 (왜 Big Bang 배포를 선택했는가?)
 
@@ -87,7 +87,7 @@
 
 ---
 
-## 배포 절차 설명서 (Manual Deployment Guide)
+## 📝 배포 절차 설명서 (Manual Deployment Guide)
 
 ### 1. 기본 배포 일정
 
@@ -103,7 +103,7 @@
 |------------|--------|------------------------------------------------------------------|
 | 프론트엔드 | noah   | 프론트엔드 코드 로컬 빌드, AWS 인스턴스로 빌드 파일 전송, 배포 및 Nginx 설정 |
 | 백엔드     | sophie | 백엔드 코드 로컬 빌드, 의존성 설치, AWS 인스턴스로 빌드 파일 전송, 서버 실행 및 배포 확인 |
-| AI         | evan   | AI 코드 로컬 빌드, AWS 인스턴스로 빌드 파일 전송, 모델 및 API 서버 배포 |
+| AI         | evan   | AWS 인스턴스로 AI 코드 전송, 모델 및 API 서버 배포 |
 
 ---
 
@@ -124,14 +124,43 @@
 
 | 작업 항목     | 소요 시간 | 다운타임 | 비고 |
 |---------------|-----------|-----------|------|
-| 프론트 배포    | 약 2분     | 없음      | 정적 파일 교체 |
-| 백엔드 배포    | 약 5분     | 있음 (최대 30초) | 서버 재시작 |
-| AI 서버 배포   | 약 5분     | 있음 (최대 1분)  | 모델 재시작 |
+| 프론트 배포    | 약 1분     | 없음      | 정적 파일 단순 복사 |
+| 백엔드 배포    | 약 2~3분     | 있음 (최대 30초) | 프로세스 종료 후 jar 실행 및 헬스체크 포함 |
+| AI 서버 배포   | 약 2~3분     | 있음 (최대 1분)  | gunicorn 재시작 및 모델 로딩 포함 |
 
 ---
 
-### 5. 배포 절차 요약
+### 5. 다운 타임 발생 시 혹은 배포 실패 시 시나리오 - HTML Maintenance Page
 
+#### 📌 목적
+배포 중 다운타임이 발생하거나 서버가 정상 작동하지 않을 경우, 사용자에게 서비스 점검 안내 페이지(공지사항)를 표시하여 사용자 혼란을 방지합니다.
+
+
+#### 📁 디렉토리 구조
+
+```bash
+/var/www/html/
+├── index.html              # 정상 페이지
+├── maintenance.html        # 점검 안내 페이지
+
+```
+
+#### 📄 nginx.conf
+```
+server {
+    listen 80;
+    server_name ourservice_domain.com;
+
+    if (-f /var/www/html/MAINTENANCE_MODE) {
+        root /var/www/html;
+        index maintenance.html;
+    }
+}
+```
+
+---
+
+### 6. 배포 절차 요약
 **1단계: 사전 점검 (17:00~18:00)**
 
 | 항목 | 담당자 | 체크 |
@@ -139,44 +168,151 @@
 | 트래픽 적은 시간대인지 확인 | 클라우드 | [ ] |
 | 코드 병합 여부 확인 | 클라우드 | [ ] |
 | .env 최신 상태 확인 | 클라우드 | [ ] |
-| 에러 로그 확인 | 클라우드 | [ ] |
-| 기존 버전 백업 | 클라우드 | [ ] |
+| 로컬에서 빌드가 정상적으로 완료되었는지 확인               | 클라우드 | [ ]        |
+| 빌드 산출물이 올바른 경로에 있는지 확인                     | 클라우드 | [ ]        |
+| `scp` 대상 인스턴스의 IP 및 SSH 접근이 가능한지 확인         | 클라우드 | [ ]        |
+| 인스턴스 디스크 용량이 충분한지 확인                        | 클라우드 | [ ]        |
+| 롤백을 위한 백업 스크립트 및 절차가 준비되었는지 확인         | 클라우드 | [ ]        |
+| 헬스체크 API 주소 및 상태 확인 방법이 명확히 정의되어 있는지 확인 | 클라우드 | [ ]        |
+<br>
 
 **2단계: 프론트엔드 배포 (18:00~18:10)**  
-- 로컬에서 빌드 후 업로드, Nginx 재시작
+- 로컬 빌드 -> scp로 빌드 결과물 업로드 -> Nginx로 서빙
 
 **3단계: 백엔드 배포 (18:10~18:20)**  
-- 코드 Pull → 의존성 설치 → 프로세스 재시작
+- 로컬 빌드 → scp로 jar 파일 업로드 → EC2 접속해서 실행
 
 **4단계: AI 서버 배포 (18:20~18:30)**  
-- 모델 교체, Gunicorn 재시작
+- scp로 코드 업로드 -> EC2 접속해서 실행
 
 **5단계: 배포 후 점검 (18:30~19:00)**
 
-| 점검 항목     | 담당자 | 방법 |
-|----------------|--------|------|
-| 프론트 작동 확인 | noah   | 브라우저 |
-| API 응답 확인   | sophie | curl / Postman |
-| AI 응답 확인    | evan   | 테스트 |
-| 로그 확인       | 전체   | tail, journalctl |
-| 롤백 여부 확인  | 전체   | 백업본 복구 |
+| 점검 항목         | 담당자 | 점검 방법                           |
+|------------------|--------|------------------------------------|
+| 프론트엔드 작동 확인 | noah   | 브라우저에서 주요 페이지 직접 확인 (새로고침 포함) |
+| 백엔드 작동 확인     | sophie | `curl`, Postman으로 주요 API 호출 테스트 |
+| AI 응답 확인        | evan   | API 호출로 모델 응답 확인 (예: 챗, 추천 등) |
+| 로그 확인           | 전체   | `tail -f`, `journalctl -u 서비스명` 등으로 오류 여부 확인 |
+| 롤백 여부 확인      | 전체   | 백업본 복구 여부, 롤백 스크립트 정상 작동 확인 |
+
+#### 💡 전체 단계 요약
+```
+[1] 프론트 및 백엔드 코드를 로컬에서 빌드
+[2] SCP를 통해 EC2 서버에 빌드 산출물 혹은 코드 업로드
+    [2-1] 프론트엔드: build/ -> /home/ubuntu/frontend/
+    [2-2] 백엔드: app.jar -> /home/ubuntu/backend/app.jar
+    [2-3] AI 모델: app.py -> /home/ubuntu/ai/app.py
+[3] EC2에서 배포 스크립트(deploy.sh) 수동 실행
+    [3-1] 기존 프로세스 종료 -> 백업 수행 -> 신규 파일 복사 및 실행
+    [3-2] 10초 후 헬스체크 수행 -> 실패 시 자동 롤백
+    [3-3] 헬스체크 통과 시 성공 메시지 출력
+[4] 수동 체크리스트 기반 점검
+[5] 배포 완료 보고
+```
+---
+### 7. 배포 스크립트(deploy.sh)
+
+```bash
+#!/bin/bash
+
+APP_DIR="/home/ubuntu/app"
+BACKUP_DIR="/home/ubuntu/backups"
+MAINTENANCE_MARKER="/var/www/html/MAINTENANCE_MODE"
+NGINX_CONF_TEST="nginx -t"
+NGINX_RELOAD="systemctl reload nginx"
+
+# ✅ 점검 모드 ON
+echo "[STEP 1] 점검 모드 활성화..."
+touch $MAINTENANCE_MARKER
+$NGINX_CONF_TEST && $NGINX_RELOAD
+
+echo "🛑 기존 프로세스 종료"
+pkill -f 'java -jar' || true
+pkill -f 'gunicorn' || true
+sudo systemctl stop nginx || true
+
+echo "📦 백업 수행"
+# 프론트엔드
+cp -r /var/www/html/* $BACKUP_DIR/frontend/ # 롤백용
+
+# 백엔드(Spring Boot)
+cp $APP_DIR/backend/app.jar $BACKUP_DIR/backend/app_rollback.jar  # 롤백용
+
+# FastAPI
+cp $APP_DIR/ai/app.py $BACKUP_DIR/ai/app_rollback.py  # 롤백용
+
+echo "🚀 서비스 실행"
+nohup java -jar $APP_DIR/backend/app.jar > ~/logs/app.log 2>&1 &
+nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
+sudo systemctl start nginx
+
+MAX_RETRY=3
+RETRY=0
+HEALTH=0
+
+echo "🔍 헬스체크 수행 중..."
+while [ $RETRY -lt $MAX_RETRY ]; do # 재시도 3회까지 가능
+  sleep 5
+  HEALTH=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/healthcheck) # 헬스 체크 api
+  echo "📡 응답 코드: $HEALTH (시도 ${RETRY}/${MAX_RETRY})"
+
+  if [ "$HEALTH" = "200" ]; then
+    break
+  fi
+
+  RETRY=$((RETRY + 1))
+done
+
+if [ "$HEALTH" != "200" ]; then
+  echo "❌ 헬스체크 실패. 롤백 시작"
+
+  echo "🔁 프론트엔드 롤백"
+  rm -rf /var/www/html/*
+  cp -r $BACKUP_DIR/frontend/* /var/www/html/
+
+  echo "🔁 백엔드 롤백"
+  pkill -f 'java -jar'
+  cp $BACKUP_DIR/backend/app_rollback.jar $APP_DIR/backend/app.jar
+  nohup java -jar $APP_DIR/backend/app.jar --server.port=8080 > ~/logs/app.log 2>&1 &
+
+  echo "🔁 FastAPI 롤백"
+  pkill -f 'gunicorn'
+  cp $BACKUP_DIR/ai/app_rollback.py $APP_DIR/ai/app.py
+  cd $APP_DIR/ai
+  nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
+
+  exit 1
+fi
+
+echo "✅ 배포 및 헬스체크 성공"
+
+# ✅ 점검 모드 OFF
+echo "[STEP 6] 점검 모드 해제..."
+rm -f $MAINTENANCE_MARKER
+$NGINX_CONF_TEST && $NGINX_RELOAD
+
+echo "✅ 배포 성공 및 점검 모드 해제 완료!"
+
+```
+
 
 ---
 
-### 6. 배포 체크리스트
+### 8. 배포 체크리스트
 
-| 단계 | 항목                       | 완료 | 담당자 | 비고 |
-|------|----------------------------|------|--------|------|
-| 1    | 코드 병합 완료              | [ ]  | 전체   | main 기준 |
-| 2    | 프론트 빌드 및 업로드       | [ ]  | noah   | Nginx 재시작 포함 |
-| 3    | 백엔드 빌드 및 재시작       | [ ]  | sophie | 의존성 포함 |
-| 4    | AI 빌드 및 재시작           | [ ]  | evan   | 모델 확인 |
-| 5    | 기능 확인                   | [ ]  | 전체   | 직접 확인 |
-| 6    | 로그 및 다운타임 모니터링   | [ ]  | 전체   | 30분 관찰 |
+| 단계 | 항목                    | 완료 | 담당자 | 비고                |
+|------|-------------------------|------|--------|---------------------|
+| 1    | 코드 병합 완료           | [ ]  | 전체   | `main` 기준         |
+| 2    | 프론트엔드 빌드 및 업로드 | [ ]  | noah   | Nginx 재시작 포함   |
+| 3    | 백엔드 빌드 및 재시작     | [ ]  | sophie | 의존성 포함         |
+| 4    | AI 재시작               | [ ]  | evan   | 모델 확인           |
+| 5    | 기능 확인               | [ ]  | 전체   | 직접 확인           |
+| 6    | 로그 및 다운타임 모니터링 | [ ]  | 전체   | 30분 관찰           |
+
 
 ---
 
-## 구성도 및 기술 명세
+## ✍🏻 구성도 및 기술 명세
 
 ### 1. 구성도
 
@@ -228,11 +364,26 @@
 
 #### 📝 부가 설명
 
-현재 **MVP 단계**에서는 빠른 개발과 안정적인 서비스 구성을 위해 **AWS를 메인 인프라**로 채택하여 프론트엔드, 백엔드, AI 서버 및 DB를 통합 구성합니다.
+> 현재 **MVP 단계**에서는 빠른 개발과 안정적인 서비스 구성을 위해 **AWS를 메인 인프라**로 채택하여 프론트엔드, 백엔드, AI 서버 및 DB를 통합 구성합니다. 추후 AI 기능이 고도화되어 **GPU 자원**이 필요해질 경우, **GCP의 AI 특화 서비스**와 **GCP의 신규 회원 크레딧**을 활용하여 **AI 서버만 별도로 구성**할 계획입니다. 이를 통해 각 클라우드의 장점을 극대화하는 **멀티 클라우드 전략**을 실현할 수 있습니다.
 
-추후 AI 기능이 고도화되어 **GPU 자원**이 필요해질 경우, **GCP의 AI 특화 서비스**와 **GCP의 신규 회원 크레딧**을 활용하여 **AI 서버만 별도로 구성**할 계획입니다.
+---
+### 4. T3 사용 이유
 
-이를 통해 각 클라우드의 장점을 극대화하는 **멀티 클라우드 전략**을 실현할 수 있습니다.
+### 📊 T3, T3a, T4g 인스턴스 비교표
+
+| 항목                   | T3                         | T3a                        | T4g (Graviton2)              |
+|------------------------|----------------------------|----------------------------|------------------------------|
+| 아키텍처               | x86_64 (Intel)             | x86_64 (AMD)               | ARM (AWS Graviton2)         |
+| 가격                   | 보통 수준                  | 약 10% 저렴                | 가장 저렴                    |
+| 성능                   | 기준 성능                  | T3와 유사                  | 높은 성능 / 코어당 효율 우수 |
+| 호환성                 | 높음 (기존 시스템과 적합) | 높음                       | 일부 라이브러리 호환성 문제 |
+| 안정성                 | 검증됨                     | 안정적                     | 신규 워크로드에 적합        |
+| 크레딧 기반 CPU 사용   | O                          | O                          | O                            |
+| 지원 OS 및 툴체인      | 광범위하게 지원            | 동일                       | 일부 x86용 패키지 미지원    |
+
+📌 최종 선택: **T3 인스턴스**  
+> 이유: T4g가 성능·비용 면에서 유리하나, **라이브러리 호환성 문제**로 인해 현재 시스템과의 **안정적 통합**을 위해 x86 기반의 T3가 최적
+
 
 ---
 
