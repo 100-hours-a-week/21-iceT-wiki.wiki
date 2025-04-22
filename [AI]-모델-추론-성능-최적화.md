@@ -1,4 +1,4 @@
-# 최적화 기법 적용
+## 최적화 기법 적용
 [챗봇 코랩 코드](https://colab.research.google.com/drive/1AtnwpkT8SLxv7uHFkvPqmYdu2zM5vDph#scrollTo=ngDhvSLh4Oj2)
 
 
@@ -12,8 +12,7 @@ Sampling 설정 | 고정 temperature=0.3, top_p=0.9, max_tokens=1000 | 유지하
 응답 시간 체감 | 요청마다 3~5초 이상 (긴 입력시 더 증가) | 평균 1~2초 이내로 응답 가능 | 캐싱 + 디코딩 제한으로 추론 지연 줄어듦
 GPU 메모리 사용량 | 예측 불가능 (프롬프트 길이에 따라 편차 큼) | max_tokens 축소로 메모리 최대 30% 절감 | 더 많은 동시 사용자 처리 가능성 확보
 
----
 
-# 추후 고려 사항
+## 추후 고려 사항
 1. FastAPI 비동기 처리
 2. 스트리밍 실제 적용 확인
