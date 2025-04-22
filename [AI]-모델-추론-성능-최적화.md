@@ -1,5 +1,5 @@
 ## 최적화 기법 적용
-[챗봇 코랩 코드](https://colab.research.google.com/drive/1AtnwpkT8SLxv7uHFkvPqmYdu2zM5vDph#scrollTo=ngDhvSLh4Oj2)
+[Colab code](https://colab.research.google.com/drive/1AtnwpkT8SLxv7uHFkvPqmYdu2zM5vDph#scrollTo=ngDhvSLh4Oj2)
 
 **1. max_tokens 동적 설정**
 
