@@ -1,43 +1,43 @@
 ## 최적화 기법 적용
 [챗봇 코랩 코드](https://colab.research.google.com/drive/1AtnwpkT8SLxv7uHFkvPqmYdu2zM5vDph#scrollTo=ngDhvSLh4Oj2)
 
-1. max_tokens 동적 설정
+**1. max_tokens 동적 설정**
 
-   * 기존: 모든 요청에 max_tokens=1000 고정
+   * 기존: 모든 요청에 `max_tokens=1000` 고정
 
-   * 변경: 프롬프트 길이에 따라 max_tokens = max(len(prompt.split()) * 1.5, 300)
+   * 변경: 프롬프트 길이에 따라 `max_tokens = max(len(prompt.split()) * 1.5, 300)`
 
    * 목적: 과도한 디코딩 방지, 응답 시간 단축, 메모리 절감
 
-2. 프롬프트 채팅 템플릿 캐싱
+**2. 프롬프트 채팅 템플릿 캐싱**
 
-   * 기존: tokenizer.apply_chat_template()를 매 요청마다 호출
+   * 기존: `tokenizer.apply_chat_template()`를 매 요청마다 호출
 
-   * 변경: @lru_cache를 이용해 동일 메시지 시퀀스에 대한 처리 결과 재사용
+   * 변경: `@lru_cache`를 이용해 동일 메시지 시퀀스에 대한 처리 결과 재사용
 
    * 목적: 토크나이즈 처리 반복 방지, 응답 속도 향상
 
-3. SamplingParams 내 stop_token_ids 명시
+**3. SamplingParams 내 stop_token_ids 명시**
 
    * 기존: 생략되거나 설정 불명확
 
-   * 변경: stop_token_ids=[tokenizer.eos_token_id] 명시
+   * 변경: `stop_token_ids=[tokenizer.eos_token_id]` 명시
 
    * 목적: 응답이 적절한 시점에서 종료되도록 하여 불필요한 디코딩 방지
 
-4. 면접 총평 응답 길이 보장
+**4. 면접 총평 응답 길이 보장**
 
-   * 기존: 총평 응답도 max_tokens=1000 고정
+   * 기존: 총평 응답도 `max_tokens=1000` 고정
 
-   * 변경: base_tokens=512 이상으로 보장 (스트리밍 또는 일반 모드 공통)
+   * 변경: `base_tokens=512` 이상으로 보장 (스트리밍 또는 일반 모드 공통)
 
    * 목적: 긴 응답이 끊기지 않도록 최소 길이 확보
 
-5. 캐시 키 구성 방식 개선
+**5. 캐시 키 구성 방식 개선**
 
    * 기존: 캐싱 X
 
-   * 변경: repr(messages)를 캐시 키로 사용해 단순하고 충돌 없는 구조 구현
+   * 변경: `repr(messages)`를 캐시 키로 사용해 단순하고 충돌 없는 구조 구현
 
    * 목적: 동일 요청에 대한 프롬프트 결과 재활용을 가능하게 함
 
