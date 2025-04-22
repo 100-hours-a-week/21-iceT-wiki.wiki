@@ -87,7 +87,10 @@
 <img src="https://github.com/100-hours-a-week/21-iceT-wiki/blob/main/CD%E1%84%8C%E1%85%A5%E1%86%AB%E1%84%8E%E1%85%A6%E1%84%92%E1%85%B3%EB%A6%84.png" alt="대체텍스트">
 
 <h3>CD 전체 흐름 설명</h3>
-<p>이번 CD(Continuous Delivery/Deployment) 파이프라인은 스테이징 자동화 배포 → 운영 배포 승인 → Blue-Green 또는 카나리 배포 → QA 및 모니터링 → 최종 확정까지 체계적으로 관리하는 구조로 설계되었습니다.</p>
+<p>
+이번 CD(Continuous Delivery/Deployment) 파이프라인은 스테이징 자동화 배포 → 운영 배포 승인 → Blue-Green 또는 카나리 배포 → QA 및 모니터링 → 최종 확정까지 체계적으로 관리하는 구조로 설계되었습니다.<br><br>
+특히, Blue-Green 배포와 카나리 배포를 적용하든, 수동 배포를 진행하든 관계없이, <strong>Slack 알림 발송, 운영 QA 점검, 초기 집중 모니터링 등의 운영 흐름은 동일하게 필수 절차로 포함</strong>되어야 합니다. 수동 배포 환경에서도 이러한 운영 프로세스를 엄격히 준수하여 서비스 안정성과 배포 신뢰성을 확보합니다.
+</p>
 
 <h3>1. 기본 CI/CD 초기 단계</h3>
 <ul>
