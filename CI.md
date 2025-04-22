@@ -230,7 +230,6 @@ Bitbucket Pipelines | Bitbucket 최적화 | 기능 제한 | GitHub 사용 중
 
 <h2>(3) <code>.github/workflows/ci.yml</code> 주요 구조</h2>
 <pre><code class="language-yaml">
-
 name: CI Pipeline
 
 on:
@@ -256,7 +255,6 @@ jobs:
         with:
           python-version: '3.10'
       # Install dependencies and run Lint/Test per service...
-
 </code></pre>
 <h2>(4) 파이프라인 흐름도</h2>
 <img width="441" alt="image" src="https://github.com/user-attachments/assets/c118f998-ae1c-4f36-aa29-be95065fca4d" />
