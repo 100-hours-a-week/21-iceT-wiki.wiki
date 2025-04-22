@@ -61,6 +61,32 @@ CircleCI | 빠른 빌드 | 복잡한 YAML 구조 | 과복잡
 GitLab CI | GitLab 통합 | GitHub 연동 불편 | 부적합
 Bitbucket Pipelines | Bitbucket 최적화 | 기능 제한 | GitHub 사용 중
 
+## (4) GitHub Actions의 장점
+
+- 별도 서버 필요 없음
+- GitHub에 push/pull_request 등 이벤트 트리거 연동 쉬움
+- YAML로 간결하게 작성
+- Actions 마켓플레이스 덕분에 다양한 액션 재사용 가능
+- 소규모/개인/스타트업에 최적
+
+---
+
+## (5) Jenkins의 장점
+
+- 어떤 저장소(GitHub, GitLab, Bitbucket 등)도 자유롭게 연동 가능
+- 빌드, 배포, 테스트를 자유자재로 조합 가능
+- 플러그인, Groovy 스크립트로 커스터마이징 무제한 가능
+- 자체 인프라라서 보안, 권한 제어 가능
+
+
+우리가 직접 할 때 (Jenkins) | GitHub Actions 쓸 때
+-- | --
+서버를 사고(EC2), OS를 설치하고, Jenkins를 설치하고, 서버를 모니터링하고 | GitHub에 코드 올리면 바로 알아서 가상 서버가 생김
+장애 나면 직접 서버 복구해야 함 | 알아서 새 서버에 재시작
+디스크 공간, CPU 관리 필요 | GitHub가 알아서 서버 상태 관리
+
+
+[CI/CD 도구 예시: Jenkins와 GitHub Actions 비교](https://velog.io/@ouk/CICD-%EB%8F%84%EA%B5%AC%EC%98%88-Jenkins-GitHub-Actions%EC%9D%98-%EB%B9%84%EA%B5%90%EC%99%80-%EC%84%A0%ED%83%9D-%EA%B8%B0%EC%A4%80%EC%9D%80-%EB%AC%B4%EC%97%87%EC%9D%B8%EA%B0%80%EC%9A%94)
 
 <hr>
 <h1>4. 파이프라인 구성</h1>
@@ -80,7 +106,7 @@ Bitbucket Pipelines | Bitbucket 최적화 | 기능 제한 | GitHub 사용 중
 <td><code>feature/*</code></td>
 <td>빠른 개발 속도 중시</td>
 <td>
-- 기능 개발 집중<br>
+- 기능별 브랜치, develop에서 뻗어 나와서 기능 개발<br>
 - Lint 및 Unit Test 생략 가능<br>
 - 빠른 피드백과 기능 완성 목표
 </td>
@@ -162,6 +188,13 @@ Bitbucket Pipelines | Bitbucket 최적화 | 기능 제한 | GitHub 사용 중
   </li>
 </ul>
 
+### 흐름 예시
+- `develop` 브랜치에서 `feature/login` 브랜치를 만든다.
+- 로그인 기능을 개발하고 `develop`에 PR(Pull Request)로 합친다.
+- 여러 기능(feature)이 모인 `develop` 브랜치에서 통합 테스트를 한다.
+- 테스트 통과 후 `main`에 PR을 만들어 최종 배포한다.
+- 운영 중 문제가 생기면 `hotfix/fix-login-bug` 브랜치를 만들어 긴급 수정 후 바로 `main`에 병합한다.
+
 <h2>(2) 주요 파이프라인 흐름</h2>
 <ol>
 <li><strong>Checkout</strong>: 저장소 코드 가져오기</li>
@@ -170,6 +203,7 @@ Bitbucket Pipelines | Bitbucket 최적화 | 기능 제한 | GitHub 사용 중
 <li>FE: Prettier</li>
 <li>BE: Checkstyle</li>
 <li>AI: flake8</li>
+<li>린트 검사란? 코드 스타일을 자동으로 검사해서, 보기 좋고 규칙에 맞게 쓰였는지 체크하는 것</li>
 </ul>
 </li>
 <li><strong>단위 테스트(Unit Test)</strong>
@@ -177,18 +211,23 @@ Bitbucket Pipelines | Bitbucket 최적화 | 기능 제한 | GitHub 사용 중
 <li>FE: Jest</li>
 <li>BE: JUnit5</li>
 <li>AI: pytest</li>
+<li> 단위 테스트란? 하나의 기능(또는 하나의 함수)을 독립적으로 잘 동작하는지 검증하는 테스트 </li>
 </ul>
 </li>
 <li><strong>통합 테스트(선택 사항)</strong>
 <ul>
-<li>FE: Cypress</li>
-<li>BE: Spring 환경 통합 테스트</li>
-<li>AI: FastAPI 통합 테스트</li>
+<li>FE: Cypress/ 웹사이트를 실제 브라우저처럼 자동 조작하면서 전체 플로우가 잘 되는지 테스트</li>
+<li>BE: Spring 환경 통합 테스트/ Spring 서버를 띄운 상태에서 API가 잘 작동하는지 테스트</li>
+<li>AI: FastAPI 통합 테스트/ FastAPI 서버를 띄우고, API들이 문제 없이 작동하는지 검증</li>
 </ul>
 </li>
 <li><strong>테스트 커버리지 목표</strong>: 80% 이상 권장</li>
 <li><strong>결과 활용</strong>: GitHub Checks 확인 및 알림 전송</li>
 </ol>
+
+
+
+
 <h2>(3) <code>.github/workflows/ci.yml</code> 주요 구조</h2>
 <pre><code class="language-yaml">
 
@@ -220,7 +259,6 @@ jobs:
 
 </code></pre>
 <h2>(4) 파이프라인 흐름도</h2>
-<p>(이미지 참고)</p>
 <img width="441" alt="image" src="https://github.com/user-attachments/assets/c118f998-ae1c-4f36-aa29-be95065fca4d" />
 <h2>(5) 빌드 성공 조건</h2>
 <ul>
@@ -229,10 +267,75 @@ jobs:
 <li>(선택) 통합 테스트 성공</li>
 <li>테스트 커버리지 80% 이상 달성 권장</li>
 </ul>
-<hr>
+
 <h1>5. CI 결과 활용 방안</h1>
+
+<h2>(1) GitHub Actions 결과 확인</h2>
 <ul>
-<li>GitHub PR에 자동 코멘트 생성</li>
-<li>실패 시 Slack/Email 알림 발송 (옵션)</li>
-<li>README.md에 빌드 상태 배지 자동 표시</li>
+<li>
+<p>PR(Pull Request)이나 Push가 발생하면 GitHub Actions가 자동으로 실행됩니다.</p>
+</li>
+<li>
+<p>Actions 결과는 GitHub 저장소의 <strong>Actions 탭</strong>이나,</p>
+<p><strong>PR 화면 &gt; Checks 탭</strong>에서 바로 확인할 수 있습니다.</p>
+</li>
+</ul>
+
+위치 | 확인할 수 있는 정보
+-- | --
+Actions 탭 | 전체 Workflow 실행 결과(성공/실패)
+PR 화면 | 해당 PR에 연결된 Lint, Unit Test, Integration Test 결과
+
+
+<p><strong>→ 실패한 경우 실패한 스텝, 에러 로그까지 바로 확인할 수 있어 빠른 디버깅 가능.</strong></p>
+<hr>
+<h2>(2) Discord 알림 연동</h2>
+<blockquote>
+<p>빌드 성공/실패 결과를 Discord 채널로 자동 알림 보내기</p>
+</blockquote>
+<h3>연동 방법</h3>
+<ol>
+<li>
+<p>Discord에서 Webhook URL을 생성합니다.</p>
+<p>(설정 &gt; 통합 &gt; Webhook 생성)</p>
+</li>
+<li>
+<p>GitHub Actions Workflow에 Webhook 알림 추가합니다.</p>
+</li>
+</ol>
+<h3>간단한 예시 (yml 추가 부분)</h3>
+<pre><code class="language-yaml">
+- name: Discord Notification
+  if: failure() || success()
+  uses: Ilshidur/action-discord@master
+  with:
+    webhook: ${{ secrets.DISCORD_WEBHOOK }}
+    message: 'CI 빌드 결과: ${{ job.status }} (브랜치: ${{ github.ref }})'
+
+</code></pre>
+<ul>
+<li><code>secrets.DISCORD_WEBHOOK</code>는 GitHub Secrets에 Webhook URL을 저장해서 관리합니다.</li>
+<li>빌드 성공/실패 여부에 따라 Discord 채널에 자동 메시지 전송됩니다.</li>
+</ul>
+<p><strong>→ CI 실패나 성공을 팀원 전체가 실시간으로 빠르게 인지할 수 있습니다.</strong></p>
+<hr>
+<h2>(3) 빌드 배지 표시 (<a href="http://README.md">README.md</a>)</h2>
+<blockquote>
+<p>CI 빌드 상태를 프로젝트 대표 화면(README)에 시각적으로 표시</p>
+</blockquote>
+<h3>배지 코드 예시 (README.md에 추가)</h3>
+<pre><code class="language-markdown">
+![CI](&lt;https://github.com/your-org/your-repo/actions/workflows/ci.yml/badge.svg&gt;)
+
+</code></pre>
+<ul>
+<li>your-org: GitHub 조직명 또는 사용자명</li>
+<li>your-repo: GitHub 저장소명</li>
+<li>ci.yml: 사용 중인 GitHub Actions 워크플로 파일명</li>
+</ul>
+<h3>효과</h3>
+<ul>
+<li>빌드가 통과하면 초록색 배지</li>
+<li>빌드가 실패하면 빨간색 배지</li>
+<li>누구나 저장소 첫 화면에서 프로젝트 상태를 바로 확인할 수 있음</li>
 </ul>
