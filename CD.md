@@ -84,14 +84,311 @@
 <hr>
 <h3>3. CD 파이프라인 설계</h3>
 <h3>CD 파이프라인 흐름도</h3>
+<img src="https://github.com/100-hours-a-week/21-iceT-wiki/blob/main/CD%E1%84%8C%E1%85%A5%E1%86%AB%E1%84%8E%E1%85%A6%E1%84%92%E1%85%B3%EB%A6%84.png" alt="대체텍스트">
 
+<h3>CD 전체 흐름 설명</h3>
+<p>이번 CD(Continuous Delivery/Deployment) 파이프라인은 스테이징 자동화 배포 → 운영 배포 승인 → Blue-Green 또는 카나리 배포 → QA 및 모니터링 → 최종 확정까지 체계적으로 관리하는 구조로 설계되었습니다.</p>
+
+<h3>1. 기본 CI/CD 초기 단계</h3>
+<ul>
+  <li>Push release tag</li>
+  <li>Build artifact</li>
+  <li>스테이징 자동 배포</li>
+  <li>스테이징 자동화 테스트</li>
+</ul>
+
+<h3>2. 스테이징 테스트 결과에 따른 분기</h3>
+<ul>
+  <li>성공 시: 운영 배포 승인 요청, 운영 배포 승인</li>
+  <li>실패 시: 배포 차단 및 Slack 알림</li>
+</ul>
+
+<h3>3. 운영 배포 진행</h3>
+<h4>Blue-Green 배포 흐름</h4>
+<ul>
+  <li>Blue 버전 배포</li>
+  <li>Health Check 성공 시 트래픽 전환 (Green → Blue)</li>
+  <li>배포 완료 후 QA 검증 및 초기 집중 모니터링</li>
+  <li>이상 발생 시 Green으로 롤백</li>
+</ul>
+
+<h4>카나리 배포 흐름 (추후 적용)</h4>
+<ul>
+  <li>5~10% 카나리 배포</li>
+  <li>모니터링 후 점진적 트래픽 확장 (10%→30%→70%→100%)</li>
+  <li>이상 발생 시 카나리 롤백</li>
+</ul>
+
+<h3>4. 긴급 상황 대응</h3>
+<ul>
+  <li>Health Check 실패 시 배포 중단 및 롤백</li>
+  <li>초기 모니터링 중 이상 발생 시 긴급 롤백 또는 핫픽스</li>
+</ul>
+
+<h3>주요 알림 포인트 (Slack)</h3>
+<ul>
+  <li>스테이징 테스트 실패 시 알림</li>
+  <li>운영 배포 승인 요청 알림</li>
+  <li>배포 시작, 완료, 이상 발생, 롤백 등 상태별 알림</li>
+</ul>
+
+<h3>요약</h3>
+<table border="1">
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>Blue-Green</th>
+      <th>카나리 배포</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>초기 배포 방식</td>
+      <td>전체 트래픽 한 번에 전환</td>
+      <td>소수 트래픽부터 점진적 전환</td>
+    </tr>
+    <tr>
+      <td>장애 대응</td>
+      <td>Green으로 전체 복귀</td>
+      <td>카나리 트래픽만 롤백</td>
+    </tr>
+    <tr>
+      <td>리스크 관리</td>
+      <td>빠른 롤백 가능</td>
+      <td>점진적 확장으로 리스크 최소화</td>
+    </tr>
+    <tr>
+      <td>적용 시점</td>
+      <td>MVP 배포 이후 적용</td>
+      <td>서비스 고도화 이후 적용</td>
+    </tr>
+  </tbody>
+</table>
+<p><strong>키워드:</strong> 스테이징 자동화 → 운영 승인 → Blue-Green/카나리 배포 → QA → 모니터링 → 확정 or 롤백 대응</p>
+<br>
+<h3>Slack 스크립트</h3>
+<h3>1. 스테이징 자동화 테스트 실패 시 배포 차단 알림</h3>
+  <pre>
+:warning: [스테이징 자동화 테스트 실패]
+
+- 환경: 스테이징
+- 실패 사유: 자동화 테스트 실패
+- 시간: {yyyy-mm-dd HH:MM}
+- 조치: 운영 배포 자동 차단
+- 담당자 확인 요청: QA 팀
+
+⚡ 문제를 해결한 후 재배포를 진행해주세요.
+  </pre>
+
+  <h3>2. 스테이징 자동화 테스트 성공 시 운영 배포 승인 요청 알림</h3>
+  <pre>
+:rocket: [스테이징 테스트 성공 - 운영 배포 승인 요청]
+
+- 환경: 스테이징
+- 테스트 결과: 성공
+- 시간: {yyyy-mm-dd HH:MM}
+- 다음 단계: 운영 배포 승인 요청 필요
+
+✅ 담당자(운영팀)께서는 운영 배포 승인 여부를 결정해주세요.
+  </pre>
+
+  <h3>3. 배포 시작 시 알림</h3>
+  <pre>
+:rocket: [운영 배포 시작 알림]
+
+- 배포 환경: 운영
+- 배포 버전: {버전 정보 or Git Commit Hash}
+- 배포 방식: {Blue-Green / 카나리}
+- 시작 시간: {yyyy-mm-dd HH:MM}
+
+🚀 운영 배포가 시작되었습니다.
+Slack 모니터링 및 초기 QA를 준비해주세요.
+  </pre>
+
+  <h3>4. 배포 완료 알림</h3>
+  <pre>
+:tada: [운영 배포 완료 알림]
+
+- 배포 환경: 운영
+- 배포 버전: {버전 정보 or Git Commit Hash}
+- 완료 시간: {yyyy-mm-dd HH:MM}
+- 배포 방식: {Blue-Green / 카나리}
+
+✅ 배포가 성공적으로 완료되었습니다.
+담당자는 운영 QA를 즉시 시작해주세요!
+  </pre>
+
+  <h3>5. 이상 발생 시 긴급 롤백 or 핫픽스 대응 알림</h3>
+  <pre>
+:fire: [운영 이상 감지 - 긴급 대응]
+
+- 감지된 문제: {문제 간단 요약}
+- 발견 시간: {yyyy-mm-dd HH:MM}
+- 현재 조치: 긴급 롤백 or 핫픽스 대응 중
+- 대응 담당자: {담당자 이름}
+
+⚠️ 빠른 복구를 위해 전원 주의 집중 바랍니다.
+  </pre>
+
+  <h3>6. 배포 확정 알림</h3>
+  <pre>
+:white_check_mark: [운영 배포 확정 알림]
+
+- 환경: 운영
+- 최종 확인 시간: {yyyy-mm-dd HH:MM}
+- 최종 점검 결과: 이상 없음
+- 최종 배포 상태: 확정 완료
+
+🎯 최종 점검 완료. 해당 버전이 정상 운영 중입니다.
+  </pre>
+
+  <h3>7. Health Check 실패 알림</h3>
+  <pre>
+:x: [Health Check 실패]
+
+- 배포 환경: {스테이징/운영}
+- 실패 시점: {yyyy-mm-dd HH:MM}
+- 체크 대상: {서비스 이름 또는 경로}
+- 응답 상태: {에러 코드 또는 장애 요약}
+
+⚠️ 배포가 자동 중단되었습니다.
+운영팀 긴급 확인 필요합니다.
+  </pre>
+
+  <h3>8. Health Check 성공 알림</h3>
+  <pre>
+:heartbeat: [Health Check 성공]
+
+- 배포 환경: {스테이징/운영}
+- 성공 시점: {yyyy-mm-dd HH:MM}
+- 체크 대상: {서비스 이름 또는 경로}
+- 응답 상태: 200 OK
+
+✅ 서비스가 정상 상태로 Health Check를 통과했습니다.
+배포 진행을 계속합니다.
+  </pre>
+
+<h3>QA 체크리스트 템플릿</h3>
+<table border="1" cellspacing="0" cellpadding="5">
+  <thead>
+    <tr>
+      <th>항목 번호</th>
+      <th>체크 항목</th>
+      <th>확인 여부</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>메인 페이지 정상 접속 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>로그인/회원가입 정상 작동 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>오늘의 문제 리스트 정상 표시 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>문제 상세 페이지 정상 조회 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>해설 페이지 정상 조회 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>주요 버튼(제출, 해설 확인 등) 정상 동작 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>에러 페이지(404, 500) 발생 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>응답 속도 지연 여부 확인 (API 호출)</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>배포 후 신규 에러 로그 유입 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>기타 이상 현상 발생 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>담당자 지정</h3>
+<table border="1" cellspacing="0" cellpadding="5">
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th>역할 설명</th>
+      <th>담당자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>배포 승인자</td>
+      <td>최종 배포 승인</td>
+      <td>evan.kim</td>
+    </tr>
+    <tr>
+      <td>모니터링 담당자</td>
+      <td>배포 직후 시스템 상태 모니터링</td>
+      <td>noah.hwang, sophie.kim</td>
+    </tr>
+    <tr>
+      <td>롤백 담당자</td>
+      <td>장애 발생 시 즉시 롤백</td>
+      <td>evan.kim, noah.hwang</td>
+    </tr>
+    <tr>
+      <td>긴급 핫픽스 담당자</td>
+      <td>빠른 수정 및 재배포 담당</td>
+      <td>noah.hwang</td>
+    </tr>
+    <tr>
+      <td>사용자 문의 대응 담당자 (CS)</td>
+      <td>사용자 문제 대응</td>
+      <td>sophie.kim</td>
+    </tr>
+    <tr>
+      <td>리포트 정리 담당자</td>
+      <td>배포/QA 결과 기록 및 공유</td>
+      <td>sophie.kim</td>
+    </tr>
+    <tr>
+      <td>Slack 알림 담당자</td>
+      <td>배포 완료 등 알림 발송</td>
+      <td>evan.kim</td>
+    </tr>
+    <tr>
+      <td>QA 체크리스트 작성자</td>
+      <td>운영 QA 체크리스트 작성 및 점검</td>
+      <td>noah.hwang</td>
+    </tr>
+  </tbody>
+</table>
 
 <h3><strong>도구/방식 선택</strong></h3>
-
 <ul>
-<li>배포 대상: GCP Compute Engine VM</li>
+<li>배포 대상: AWS EC2 인스턴스 (Ubuntu, Amazon Linux2 등 예상)</li>
 <li>방식: <strong>GitHub Actions + SSH 배포 + systemd 서비스 재시작</strong></li>
-<li>테스트 및 모니터링: Health Check 스크립트 + 디스코드 알림</li>
+<li>테스트 및 모니터링: Health Check 스크립트 + Slack 알림</li>
 </ul>
 <h3>GitHub Actions를 CD 도구로 선택한 이유</h3>
 <p><strong>1. CI와 CD를 하나의 플랫폼에서 통합 관리 가능</strong></p>
