@@ -311,7 +311,7 @@
     </tr>
   </tbody>
 </table>
-
+<hr>
 <h3>담당자 지정</h3>
 <table border="1" cellspacing="0" cellpadding="5">
   <thead>
@@ -364,7 +364,7 @@
     </tr>
   </tbody>
 </table>
-
+<hr>
 <h3><strong>도구/방식 선택</strong></h3>
 <ul>
 <li>배포 대상: AWS EC2 인스턴스 (Ubuntu, Amazon Linux2 등 예상)</li>
