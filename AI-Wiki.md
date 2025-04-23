@@ -18,7 +18,7 @@
 
 ## 🦜 Langchain
 
-- [Langchain 기반 멀티스텝 AI 구현]()
+- [Langchain 기반 멀티스텝 AI 구현](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-Langchain-%EA%B8%B0%EB%B0%98-%EB%A9%80%ED%8B%B0%EC%8A%A4%ED%85%9D-AI-%EA%B5%AC%ED%98%84)
 
 ## 💿 RAG
 
