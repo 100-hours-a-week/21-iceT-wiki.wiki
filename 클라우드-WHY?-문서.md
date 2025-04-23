@@ -54,4 +54,4 @@ AWS의 부트캠프 크레딧(100만원), GCP 무료 크레딧(약 43만원)을 
 결론
 클라우드는 서비스 초기의 불확실성과 실험적 시도에 가장 적합한 인프라입니다. 유연성과 자기 결정권을 확보하면서도, 실질적 비용까지 절감할 수 있습니다.
 
-[🔝 Top](https://github.com/100-hours-a-week/16-Hot6-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C#cloud-why-%EB%AC%B8%EC%84%9C)
+[🔝 Top](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C)
