@@ -7,26 +7,32 @@
 - 왜 도메인 기반 라우팅을 사용하나요?
 - 왜 VPN을 사용하나요?
 - 왜 그 VPN을 사용했나요?
+
 빅뱅 배포
 - 왜 빅뱅 배포 과정이 필요한가요?
 - 왜 Nginx를 사용하나요?
 - 왜 MySQL을 사용하나요?
+
 CI
 - 왜 CI 과정이 필요한가요?
 - 왜 브랜치 전략을 그렇게 수립했나요?
+
 CD
 - 왜 CD 과정이 필요한가요?
 - 왜 CloudFront를 도입했나요?
 - 왜 이 dev 구조인가요?
 - 왜 이 prod 구조인가요?
 - 왜 그렇게 아키텍처를 구축했나요?
+
 Docker
 - 왜 Docker를 도입했나요?
 - 왜 docker-compose를 사용했나요?
 - 왜 secret-manager를 사용하나요?
 - 왜 prod에서 HTTPS LB와 Nginx를 동시에 사용하나요?
+
 Kubeadm
 - 왜 Kubeadm을 사용하나요?
 - 왜 dev 클러스터 인프라 관점 아키텍처를 저렇게 구성했나요?
 - 왜 prod 클러스터 인프라 관점 아키텍처를 저렇게 구성했나요?
+
 Kubernetes
