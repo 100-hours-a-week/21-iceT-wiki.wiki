@@ -364,7 +364,8 @@ echo "✅ 배포 성공 및 점검 모드 해제 완료!"
 3. EC2 내 Nginx, Spring Boot, FastAPI, MySQL 구동  
 4. SSH 접속 후 수동 재시작  
 
-<img width="863" height="680" alt="image" src="https://github.com/user-attachments/assets/18885365-68bb-4ff9-9127-82027ed32ed4" />
+<img width="863" height="680" alt="image" src="https://github.com/user-attachments/assets/1f1d65b8-3474-4241-9242-407bb0eb7d0e" />
+
 
 ---
 
