@@ -421,6 +421,52 @@
 <li>실패 시 디스코드 알림 → 기존 디렉토리로 symlink 복구 → 재시작</li>
 </ul>
 <hr>
+
+<h2>수동 롤백 전략</h2>
+<h3>목적</h3>
+<p>배포 과정에서 문제가 발생하거나, 헬스체크 등 자동 롤백 로직이 작동하지 않았을 경우, <strong>운영자가 수동으로 이전 버전으로 복구</strong>할 수 있는 명확한 절차를 마련해 서비스 장애 시간을 최소화합니다.</p>
+<hr>
+<h3>사전 준비</h3>
+
+항목 | 설명
+-- | --
+버전 백업 | old_version, new_version으로 나눠 백업 디렉토리 유지
+배포 전 백업 | 배포 직전에 /var/www/html, JAR, AI 소스 등 전체 백업
+롤백 스크립트 | 프론트/백엔드/AI 각각 수동 복원 가능한 명령어 준비
+점검용 HTML | 긴급 공지 띄울 수 있는 점검 페이지 HTML 준비
+
+### 🛠 디렉토리 구조 예시
+
+```bash
+/var/www/old_version/     # 이전 정적 파일 (Frontend)
+/var/www/new_version/     # 신규 정적 파일
+/app/backend/app_rollback.jar  # 이전 백엔드 JAR
+/app/ai/app_rollback.py        # 이전 AI 서버 코드
+
+```
+
+---
+
+### 🔧 수동 롤백 명령어 예시
+
+```bash
+# 1. 프론트엔드 롤백
+sudo rm -rf /var/www/html/*
+sudo cp -r /var/www/old_version/* /var/www/html/
+
+# 2. 백엔드 롤백
+pkill -f 'java -jar'
+cp /app/backend/app_rollback.jar /app/backend/app.jar
+nohup java -jar /app/backend/app.jar --server.port=8080 > ~/logs/app.log 2>&1 &
+
+# 3. AI 서버 롤백
+pkill -f 'gunicorn'
+cp /app/ai/app_rollback.py /app/ai/app.py
+cd /app/ai
+nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
+
+```
+
 <h3>4. 파이프라인 구성 명세</h3>
 <h3>GitHub Actions CD Trigger 조건</h3>
 <pre><code class="language-yaml">on:
