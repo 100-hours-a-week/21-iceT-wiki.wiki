@@ -6,9 +6,9 @@
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Big-Bang">1. BigBang</a><h3>
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/CI">2. CI</a><h3>
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/CD">3. CD</a><h3>
-<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Docker">3. Docker</a><h3>
-<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Kubeadm">3. Kubeadm</a><h3>
-<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Kubernetes">3. Kubernetes</a><h3>
+<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Docker">4. Docker</a><h3>
+<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Kubeadm">5. Kubeadm</a><h3>
+<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Kubernetes">6. Kubernetes</a><h3>
 
 <hr>
 <h2>📍 1. BigBang (인프라 설계 및 환경 구축)</h2>
