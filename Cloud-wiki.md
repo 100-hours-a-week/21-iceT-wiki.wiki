@@ -3,7 +3,6 @@
 <p><strong>이 위키는 프로젝트의 클라우드 인프라, CI/CD, IaC, 보안 및 운영 관련 전반적인 내용을 체계적으로 문서화한 공간입니다.</strong></p>
 <p>각 섹션은 실제 인프라 구성 및 운영 시 참고할 수 있도록 다이어그램, 주요 도구, 정책 등을 포함하고 있습니다.</p>
 
-<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/클라우드-WHY%3F-문서">0. 클라우드 WHY 위키</a><h3>
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Big-Bang">1. BigBang</a><h3>
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/CI">2. CI</a><h3>
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/CD">3. CD</a><h3>
@@ -123,3 +122,6 @@
 AI 서버 배포 | evan (AI) | - FastAPI 코드 준비<br>- 모델 및 소스 업로드<br>- FastAPI 서비스 중단 → 교체 → 재시작<br>- /health API 헬스 체크<br>- AI API 테스트 | 약 1분 다운타임 예상
 전체 통합 점검 | 전체 | - 주요 기능 직접 점검(회원가입, 로그인, 검색 등)<br>- 통합 API 정상 호출 여부 확인 | 10분간 집중 점검
 로그 모니터링 및 롤백 준비 | 클라우드 담당자 | - 시스템 로그, 서비스 로그 실시간 확인 (tail, journalctl)<br>- 문제 발생 시 롤백 절차 준비 (symlink 복구) | 30분간 집중 관찰
+
+
+<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/클라우드-WHY%3F-문서">0. 클라우드 WHY 위키</a><h3>
