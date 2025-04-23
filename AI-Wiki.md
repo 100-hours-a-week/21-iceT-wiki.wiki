@@ -22,7 +22,7 @@
 
 ## 💿 RAG
 
-- [RAG 적용 설계]()
+- [RAG 적용 설계](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-RAG-%EC%A0%81%EC%9A%A9-%EC%84%A4%EA%B3%84)
 
 ## 🔗 MCP
 
