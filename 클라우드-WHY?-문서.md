@@ -103,3 +103,7 @@
    - `BigQuery & Vertex AI`: 추론 결과, 로그, 사용자 피드백 데이터를 기반으로 **BigQuery를 통해 대용량 분석**을 수행할 예정입니다. 그리고 모델 재학습 및 버전 관리를 위해 **Vertex AI 기반의 ML 파이프라인 도입도 검토 중**입니다.
 
 [🔝 Top](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#top)
+
+
+
+문제 상황에 대한 시나리오를 적고 근거를 들며 적기(본문 위키 참고)
