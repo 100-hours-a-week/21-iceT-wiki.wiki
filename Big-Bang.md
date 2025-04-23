@@ -163,9 +163,10 @@ server {
 📑 전략 설명 : 
 > 배포 과정에서 문제가 발생할 경우, 사전에 백업해둔 버전으로 빠르게 복원하여 서비스 중단 시간을 최소화합니다. 특히 헬스체크(Healthcheck) 단계에서 응답 코드가 200 OK가 아닐 경우, 자동으로 이전 상태로 되돌리는 전략입니다.
 ```bash
-# health 상태코드가 200이 아닌 경우에 더해, 리다이렉션 응답(3xx)도 실패로 간주
-if [[ "$HEALTH" -lt 200 || "$HEALTH" -ge 300 ]]; then
-  echo "❌ 헬스체크 실패 (응답 코드: $HEALTH). 롤백 시작"
+#deploy.sh의 일부 코드
+
+if [ "$HEALTH" -ne 200 ]; then
+  echo "❌ 헬스체크 실패. 롤백 시작"
 
   echo "🔁 프론트엔드 롤백"
   rm -rf /var/www/html/*
@@ -184,7 +185,6 @@ if [[ "$HEALTH" -lt 200 || "$HEALTH" -ge 300 ]]; then
 
   exit 1
 fi
-
 ```
 <br>
 
@@ -294,15 +294,36 @@ HEALTH=0
 echo "🔍 헬스체크 수행 중..."
 while [ $RETRY -lt $MAX_RETRY ]; do # 재시도 3회까지 가능
   sleep 5
-  HEALTH=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/healthcheck) # 헬스 체크 api
+  HEALTH=$(curl -s -o /dev/null -w "%{http_code}" --max-redirs 0 http://localhost:8080/healthcheck) # 리다이렉션 방지
   echo "📡 응답 코드: $HEALTH (시도 ${RETRY}/${MAX_RETRY})"
 
-  if [ "$HEALTH" = "200" ]; then
+  if [ "$HEALTH" -eq 200 ]; then
     break
   fi
 
   RETRY=$((RETRY + 1))
 done
+
+if [ "$HEALTH" -ne 200 ]; then
+  echo "❌ 헬스체크 실패. 롤백 시작"
+
+  echo "🔁 프론트엔드 롤백"
+  rm -rf /var/www/html/*
+  cp -r $BACKUP_DIR/frontend/* /var/www/html/
+
+  echo "🔁 백엔드 롤백"
+  pkill -f 'java -jar'
+  cp $BACKUP_DIR/backend/app_rollback.jar $APP_DIR/backend/app.jar
+  nohup java -jar $APP_DIR/backend/app.jar --server.port=8080 > ~/logs/app.log 2>&1 &
+
+  echo "🔁 FastAPI 롤백"
+  pkill -f 'gunicorn'
+  cp $BACKUP_DIR/ai/app_rollback.py $APP_DIR/ai/app.py
+  cd $APP_DIR/ai
+  nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
+
+  exit 1
+fi
 
 echo "✅ 배포 및 헬스체크 성공"
 
