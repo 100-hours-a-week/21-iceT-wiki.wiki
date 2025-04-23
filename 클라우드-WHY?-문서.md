@@ -1,77 +1,89 @@
 <a name="top"></a>
 
+
 설계
-- 왜 클라우드 환경을 사용하나요?
-- 왜 AWS + GCP 멀티클라우드를 도입했나요?
-- 왜 테라폼을 도입했나요?
-- 왜 VPC를 사용하나요?
-- 왜 GCP 에서는 VPC를 여러 개 생성하지 않나요?
-- 왜 도메인 기반 라우팅을 사용하나요?
-- 왜 VPN을 사용하나요?
-- 왜 그 VPN을 사용했나요?
+
+- [왜 클라우드 환경을 사용하나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#cloud)
+
+- [왜 AWS + GCP 멀티클라우드를 도입했나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#multi-cloud)
+
+- [왜 테라폼을 도입했나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#terraform)
+
+- [왜 VPC를 사용하나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#vpc)
+
+- [왜 GCP 에서는 VPC를 여러 개 생성하지 않나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#gcp-vpc)
+
+- [왜 도메인 기반 라우팅을 사용하나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#domain-routing)
+
+- [왜 VPN을 사용하나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#vpn)
+
+- [왜 그 VPN을 사용했나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#vpn-choice)
 
 빅뱅 배포
-- 왜 빅뱅 배포 과정이 필요한가요?
-- 왜 Nginx를 사용하나요?
-- 왜 MySQL을 사용하나요?
+
+- [왜 빅뱅 배포 과정이 필요한가요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#bigbang)
+
+- [왜 Nginx를 사용하나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#nginx)
+
+- [왜 MySQL을 사용하나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#mysql)
 
 CI
-- 왜 CI 과정이 필요한가요?
-- 왜 브랜치 전략을 그렇게 수립했나요?
+
+- [왜 CI 과정이 필요한가요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#ci)
+
+- [왜 브랜치 전략을 그렇게 수립했나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#branch)
 
 CD
-- 왜 CD 과정이 필요한가요?
-- 왜 CloudFront를 도입했나요?
-- 왜 이 dev 구조인가요?
-- 왜 이 prod 구조인가요?
-- 왜 그렇게 아키텍처를 구축했나요?
+
+- [왜 CD 과정이 필요한가요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#cd)
+
+- [왜 CloudFront를 도입했나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#cloudfront)
+
+- [왜 이 dev 구조인가요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#dev-arch)
+
+- [왜 이 prod 구조인가요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#prod-arch)
+
+- [왜 그렇게 아키텍처를 구축했나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#infra-arch)
 
 Docker
-- 왜 Docker를 도입했나요?
-- 왜 docker-compose를 사용했나요?
-- 왜 secret-manager를 사용하나요?
-- 왜 prod에서 HTTPS LB와 Nginx를 동시에 사용하나요?
+
+- [왜 Docker를 도입했나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#docker)
+
+- [왜 docker-compose를 사용했나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#docker-compose)
+
+- [왜 secret-manager를 사용하나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#secret-manager)
+
+- [왜 prod에서 HTTPS LB와 Nginx를 동시에 사용하나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#https-nginx)
 
 Kubeadm
-- 왜 Kubeadm을 사용하나요?
-- 왜 dev 클러스터 인프라 관점 아키텍처를 저렇게 구성했나요?
-- 왜 prod 클러스터 인프라 관점 아키텍처를 저렇게 구성했나요?
 
-Kubernetes
+- [왜 Kubeadm을 사용하나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#kubeadm)
 
+- [왜 dev 클러스터 인프라 관점 아키텍처를 저렇게 구성했나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#kubeadm-dev)
 
+- [왜 prod 클러스터 인프라 관점 아키텍처를 저렇게 구성했나요?](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#kubeadm-prod)
 
-## 왜 클라우드 환경을 선택했는가?
+<a name="cloud"></a>
 
-서비스 초기에는 직접 물리 서버를 구성하거나 남는 자원을 활용해 운영하는 것도 하나의 선택지였습니다. 
+## ☁️ 왜 클라우드 환경을 사용하나요?
 
-실제로 우리 팀도 프로젝트 초반에는 수작업으로 빌드와 배포를 반복하며, 과연 클라우드가 꼭 필요한가에 대해 고민했습니다. 
+서비스 초기에는 직접 물리 서버를 구성하거나 남는 자원을 활용해 운영하는 것도 하나의 선택지였습니다.
 
-그러나 아래와 같은 이유로 클라우드 환경의 도입이 더 적합하다고 판단했습니다.
+우리 팀 역시 프로젝트 초기에 수작업 빌드와 배포를 반복하며 클라우드의 필요성에 대해 고민했습니다.
 
-### 1. **예측 불가능한 상황에 유연하게 대응**
+### 1. 예측 불가능한 상황에 유연하게 대응
 
-트래픽 급증이나 AI 모델 추론 요청이 몰리는 상황에서 온프레미스 방식은 확장성과 유연성 측면에서 한계가 있습니다. 
+- 트래픽 급증, AI 추론 요청 집중 등 변수에 대응하기 위해 빠른 확장 필요
+- 온프레미스 대비 **인프라 확장/수정이 유연**
 
-반면 클라우드는 필요에 따라 인스턴스를 빠르게 늘리거나 줄일 수 있어, 초기 서비스의 불확실성에 적합했습니다.
+### 2. 자율적인 인프라 제어가 어려운 외부 환경
 
-### 2. **자율적인 인프라 운영이 어려운 외부 서버 환경**
+- 외부 VPS/지인 서버는 보안, 리소스, 네트워크 설정에 제약
+- **GPU 활용 및 권한 제어가 필요한 AI 처리에 부적합**
 
-지인의 서버나 외부 VPS를 사용하는 경우, 보안 설정, 리소스 제어, 네트워크 구성 등에 우리가 원하는 수준의 통제를 하기가 어렵습니다. 
+### 3. 비용 효율적
 
-특히 GPU가 필요한 AI 처리는 클라우드에서 필요한 시점에만 자원을 할당받는 방식이 훨씬 효율적이었습니다.
+- AWS 부트캠프 크레딧(약 100만 원) + GCP 무료 크레딧(약 43만 원)
+- **물리 서버보다 실험 친화적이고 저렴**
 
-### 3. **비용 측면에서도 유리**
-
-AWS 부트캠프 크레딧(약 100만 원)과 GCP의 무료 크레딧(약 43만 원)을 병행 활용하면서 초기 인프라 비용 부담을 크게 줄일 수 있었습니다. 
-
-클라우드를 잘 활용하면 오히려 물리 서버보다 경제적이고 유연하게 실험을 진행할 수 있었습니다.
-
-### ✅ 결론
-
-클라우드는 서비스 초기의 반복적인 수정, 테스트, 불확실성을 감안할 때 가장 실용적인 인프라 선택이었습니다. 
-
-빠른 시도와 회고, 확장이 필요한 우리 팀에게는 **유연성과 자율성, 비용 효율**을 모두 갖춘 클라우드가 최적의 선택이었습니다.
-
-
-[🔝 Top](#top)
+[🔝 Top](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-WHY%3F-%EB%AC%B8%EC%84%9C/_edit#top)
