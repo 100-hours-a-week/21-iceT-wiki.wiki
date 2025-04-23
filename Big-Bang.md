@@ -364,7 +364,7 @@ echo "✅ 배포 성공 및 점검 모드 해제 완료!"
 3. EC2 내 Nginx, Spring Boot, FastAPI, MySQL 구동  
 4. SSH 접속 후 수동 재시작  
 
-<img width="863" height="680" alt="image" src="https://github.com/user-attachments/assets/f6c7d873-f935-43bf-b4f3-6b33a9644a7e" />
+<img width="863" height="680" alt="image" src="https://github.com/user-attachments/assets/18885365-68bb-4ff9-9127-82027ed32ed4" />
 
 ---
 
@@ -431,7 +431,7 @@ echo "✅ 배포 성공 및 점검 모드 해제 완료!"
 |------|------|
 | **기본 vpc** | 기본 vpc 자체는 무료, 다른 aws 서비스, 데이터 전송, 추가 기능에 대한 요금 발생 |
 | **t3.medium** | $37.96 (시간당 $0.052) |
-| **S3 standard** | GB당 $0.025 |
+| **S3 standard** | $0.025/GB |
 | **Route53** | $0.50/월(호스팅존) + $0.40/백만 쿼리(DNS 조회 쿼리) |
 
 ---
