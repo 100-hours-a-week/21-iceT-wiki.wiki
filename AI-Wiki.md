@@ -30,7 +30,7 @@
 
 ## ☁️ 인프라 설계
 
-- [인프라 확장성 및 모니터링 설계]()
+- [인프라 확장성 및 모니터링 설계](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-%EC%9D%B8%ED%94%84%EB%9D%BC-%ED%99%95%EC%9E%A5%EC%84%B1-%EB%B0%8F-%EB%AA%A8%EB%8B%88%ED%84%B0%EB%A7%81-%EC%84%A4%EA%B3%84)
 
 ## 🌼 통합 설계
 
