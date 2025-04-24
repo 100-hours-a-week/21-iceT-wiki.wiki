@@ -72,6 +72,7 @@
         </summary>
         <ul>
             <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Meeting-Minutes-Template">Template</a></li>
+            <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BEVERYONE%5D-2025.04.24">Template</a></li>
         </ul>
     </details>
 
