@@ -4,17 +4,17 @@
 
 ## 📄 API 설계 
 
-- [API 설계 과제](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-API-%EC%84%A4%EA%B3%84)
+- [API 설계](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-API-%EC%84%A4%EA%B3%84)
 - [API 명세서](https://docs.google.com/spreadsheets/d/1uEA8_2LwWLaQTDt9qcblt1EhOZf4KojJPD92JJ5MImc/edit?usp=sharing)
 
 ## 📊 모델 검토
 
 - [모델 검토 및 비교](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-%EB%AA%A8%EB%8D%B8-%EA%B2%80%ED%86%A0-%EB%B0%8F-%EB%B9%84%EA%B5%90)
-- [모델 추론 성능 최적화 과제](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-%EB%AA%A8%EB%8D%B8-%EC%B6%94%EB%A1%A0-%EC%84%B1%EB%8A%A5-%EC%B5%9C%EC%A0%81%ED%99%94)
+- [모델 추론 성능 최적화](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-%EB%AA%A8%EB%8D%B8-%EC%B6%94%EB%A1%A0-%EC%84%B1%EB%8A%A5-%EC%B5%9C%EC%A0%81%ED%99%94)
 
 ## 🏛️ 아키텍처
 
-- [아키텍처 모듈화 과제](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-%EB%AA%A8%EB%93%88%ED%99%94)
+- [아키텍처 모듈화](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-%EC%84%9C%EB%B9%84%EC%8A%A4-%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98-%EB%AA%A8%EB%93%88%ED%99%94)
 
 ## 🦜 Langchain
 
@@ -27,3 +27,11 @@
 ## 🔗 MCP
 
 - [MCP 활용 설계](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BAI%5D-MCP-%EC%A0%81%EC%9A%A9-%EC%84%A4%EA%B3%84)
+
+## ☁️ 인프라 설계
+
+- [인프라 확장성 및 모니터링 설계]()
+
+## 🌼 통합 설계
+
+- [최종 통합 설계 및 회고]()
