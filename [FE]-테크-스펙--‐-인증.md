@@ -33,8 +33,8 @@
     - **주요 기능**: 카카오 소셜 로그인
     - **사용 컴포넌트**:
         - `LoginCard` (로고, 슬로건, 카카오 로그인하기 버튼을 담은 카드 컴포넌트 )
-    - **일반 사용자 라우팅**: `/` → (사용자가 ‘카카오 로그인하기’ 클릭 시) → /https://kauth.kakao.com/oauth/authorize?client_id=xxx&redirect_uri=https://your.com/callback&response_type=code → (사용자 입력 완료) → [`[/oauth/kakao/callback](http://localhost:3000/oauth/kakao/callback)`](http://localhost:3000/oauth/kakao/callback)
-    - **출제자 라우팅:** `/` → (사용자가 ‘카카오 로그인하기’ 클릭 시) → /https://kauth.kakao.com/oauth/authorize?client_id=xxx&redirect_uri=https://your.com/callback&response_type=code → (사용자 입력 완료) → [`[/oauth/kakao/callback](http://localhost:3000/oauth/kakao/callback)`](http://localhost:3000/oauth/kakao/callback)
+    - **일반 사용자 라우팅**: `/` → (사용자가 ‘카카오 로그인하기’ 클릭 시) → /https://kauth.kakao.com/oauth/authorize?client_id=xxx&redirect_uri=https://your.com/callback&response_type=code → (사용자 입력 완료) →/oauth/kakao/callback
+    - **출제자 라우팅:** `/` → (사용자가 ‘카카오 로그인하기’ 클릭 시) → /https://kauth.kakao.com/oauth/authorize?client_id=xxx&redirect_uri=https://your.com/callback&response_type=code → (사용자 입력 완료) → /oauth/kakao/callback
 - `/oauth/kakao/callback` : 인가 코드를 받아 백엔드에 전송하기 위한 리다이렉트 url이자 로딩 페이지
     - 주요 기능: 해당 페이지 접속 시 백엔드에 인가 코드 전송, 사용자에게는 로딩 중임이 보여짐
     - 사용 컴포넌트:
