@@ -76,4 +76,9 @@
         </ul>
     </details>
 
-    
+
+<h1> 📝 Templates </h1>
+        <ul>
+            <li><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5B%EC%B9%B8%EB%B0%98%EB%B3%B4%EB%93%9C-%EC%8A%A4%ED%94%84%EB%A6%B0%ED%8A%B8-%EC%9D%BC%EA%B0%90-%EB%AC%B8%EC%84%9C%ED%99%94-%ED%85%9C%ED%94%8C%EB%A6%BF%5D
+">Sprint Backlog</a></li>
+        </ul>
