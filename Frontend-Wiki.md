@@ -8,7 +8,9 @@
 - [유저 플로우 차트](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/FE-%EC%9C%A0%EC%A0%80-%ED%94%8C%EB%A1%9C%EC%9A%B0-%EC%B0%A8%ED%8A%B8)
 
 - [테크 스펙 설계 - 인증](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/FE-%ED%85%8C%ED%81%AC-%EC%8A%A4%ED%8E%99-%EC%84%A4%EA%B3%84-%E2%80%90-%EC%9D%B8%EC%A6%9D)
-
+- [테크 스펙 설계 - 설문&해설]()
+- [테크 스펙 설계 - 챗봇]()
+- [개발 표준 및 구조 설계](https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%5BFE%5D-%EA%B0%9C%EB%B0%9C-%ED%91%9C%EC%A4%80-%EB%B0%8F-%EA%B5%AC%EC%A1%B0-%EC%84%A4%EA%B3%84)
 
 <br />
 
