@@ -112,28 +112,28 @@
 ```
 src/
 ├── adapters/
-│   └── llm_client.py
+│   └── llm_client.py           👈 외부 API 호출 (LLM client 등)
 │
-├── core/
+├── core/                       👈 핵심 유틸리티, 템플릿, 설정
 │   └── prompt_templates.py
 │
-├── models/
+├── models/                     👈 Pydantic 모델 정의
 │   ├── feedback_schema.py
 │   ├── explanation_schema.py
 │   └── interview_schema.py
 │
-├── services/
+├── services/                   👈 비즈니스 로직         
 │   ├── feedback_service.py
 │   ├── explanation_service.py
 │   └── interview_service.py
 │
-├── routers/
+├── routers/                    👈 API 엔드포인트 라우터
 │   ├── v1/
 │   │   ├── feedback_router.py
 │   │   ├── explanation_router.py
 │   │   └── interview_router.py
 │
-├── config.py
-├── main.py
+├── config.py                   👈 설정 (예: env)
+├── main.py                     👈 FastAPI 앱 실행 진입점
 
 ```
