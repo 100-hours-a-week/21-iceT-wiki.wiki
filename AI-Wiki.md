@@ -105,3 +105,35 @@
 ## 도입 고민 중인 내용
 
 - LLM 파인튜닝 (LoRA 기법) : 데이터 크롤러 필요
+
+<br>
+
+## 폴더 디렉터리 구조
+```
+src/
+├── adapters/
+│   └── llm_client.py
+│
+├── core/
+│   └── prompt_templates.py
+│
+├── models/
+│   ├── feedback_schema.py
+│   ├── explanation_schema.py
+│   └── interview_schema.py
+│
+├── services/
+│   ├── feedback_service.py
+│   ├── explanation_service.py
+│   └── interview_service.py
+│
+├── routers/
+│   ├── v1/
+│   │   ├── feedback_router.py
+│   │   ├── explanation_router.py
+│   │   └── interview_router.py
+│
+├── config.py
+├── main.py
+
+```
