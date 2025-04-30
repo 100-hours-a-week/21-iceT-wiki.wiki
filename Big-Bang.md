@@ -3,7 +3,7 @@
 ## 1. 수작업 배포 아키텍처 다이어그램: 
 서비스는 AWS 단일 EC2 인스턴스에 통합 배포되며 아키텍처는 다음과 같습니다.
 
-<img width="863" height="590" alt="image" src="https://github.com/user-attachments/assets/1f1d65b8-3474-4241-9242-407bb0eb7d0e" />
+<img width="860" height="590" alt="image" src="https://github.com/user-attachments/assets/1f1d65b8-3474-4241-9242-407bb0eb7d0e" />
 
 
 ### 주요 기술 요소 명세
@@ -286,7 +286,7 @@ fi
 
 5. Nginx 점검 페이지는 유지한 채 종료 (exit 1)
    
----
+
 
 ### 배포 스크립트(deploy.sh)
 
@@ -373,7 +373,7 @@ echo "✅ 배포 성공 및 점검 모드 해제 완료!"
 
 ```
 
----
+
 
 ### 배포 체크리스트
 
