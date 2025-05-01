@@ -101,6 +101,328 @@
 
 ## 3. CD 파이프라인 흐름 설계
 
+### 3.1 전체 파이프라인 개요
+CD(Continuous Delivery/Deployment) 파이프라인은 스테이징 자동화 배포 → 운영 배포 승인 → Blue-Green 또는 카나리 배포 → QA 및 모니터링 → 최종 확정까지 체계적으로 관리하는 구조로 설계되었습니다.
 
+특히, Blue-Green 배포와 카나리 배포를 적용하든, 수동 배포를 진행하든 관계없이, Slack 알림 발송, 운영 QA 점검, 초기 집중 모니터링 등의 운영 흐름은 동일하게 필수 절차로 포함되어야 합니다. 수동 배포 환경에서도 이러한 운영 프로세스를 엄격히 준수하여 서비스 안정성과 배포 신뢰성을 확보합니다.
 
+### 3.2 단계별 절차
+#### 1. CI 완료 → 아티팩트 생성
+* 개발자가 release 태그를 Push하면 CI 파이프라인이 실행됩니다.
 
+* 소스 코드를 빌드하여 배포 가능한 아티팩트(JAR, Docker 이미지 등)를 생성합니다.
+
+#### 2. 스테이징 서버 자동 배포
+* 생성된 아티팩트는 스테이징 환경에 자동으로 배포됩니다.
+
+* 배포 스크립트 실행 후, 서비스가 기동되고 정상 상태가 확인됩니다.
+
+#### 3. 헬스 체크 및 자동화 테스트 실행
+* /health 엔드포인트를 통한 상태 점검 수행
+
+* 사전 정의된 E2E 테스트 또는 API 테스트가 자동으로 실행됩니다.
+
+#### 4. 스테이징 테스트 결과에 따른 분기 처리
+* 성공 시: 운영 배포 승인 요청 자동 알림(Slack 등)
+
+* 실패 시: 배포 중단 및 Slack으로 실패 알림 전송 (운영 배포 차단)
+
+#### 5. 운영 서버에 Blue 버전 배포 (Blue-Green 전략)
+* 승인 완료 후, 기존 Green 버전과 병렬로 새로운 Blue 버전이 배포됩니다.
+
+* 배포 후 Blue 버전에 대해 헬스 체크를 수행합니다.
+
+#### 6. 트래픽 전환 및 운영 환경 배포 완료
+* Blue 버전의 상태가 정상인 경우, 트래픽을 Green에서 Blue로 전환합니다.
+
+* 전환 후 QA 검증 및 초기 집중 모니터링을 진행합니다.
+
+* 이상 징후 발생 시 즉시 Green 버전으로 롤백됩니다.
+
+#### 7. 추후 적용 예정: Canary 배포 흐름
+* 운영 안정화 이후, Canary 전략으로 전환 계획이 있습니다.
+
+* 초기 5~10% 트래픽만 신규 버전에 전달
+
+* 이상 없을 시 점진적으로 30% → 70% → 100%까지 확장
+
+* 문제 발생 시 해당 버전 롤백
+
+#### 8. 긴급 상황 대응 절차
+* Health Check 실패 또는 SLA 위반 시, 자동 배포 중단 및 이전 버전으로 롤백
+
+* 배포 후 초기 모니터링 중 문제 감지 시, 긴급 핫픽스 또는 수동 롤백 실행
+
+### 3.3 CD 흐름도
+<table border="1">
+  <thead>
+    <tr>
+      <th>단계</th>
+      <th>Blue-Green</th>
+      <th>카나리 배포</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>초기 배포 방식</td>
+      <td>전체 트래픽 한 번에 전환</td>
+      <td>소수 트래픽부터 점진적 전환</td>
+    </tr>
+    <tr>
+      <td>장애 대응</td>
+      <td>Green으로 전체 복귀</td>
+      <td>카나리 트래픽만 롤백</td>
+    </tr>
+    <tr>
+      <td>리스크 관리</td>
+      <td>빠른 롤백 가능</td>
+      <td>점진적 확장으로 리스크 최소화</td>
+    </tr>
+    <tr>
+      <td>적용 시점</td>
+      <td>MVP 배포 이후 적용</td>
+      <td>서비스 고도화 이후 적용</td>
+    </tr>
+  </tbody>
+</table>
+<img src="https://github.com/100-hours-a-week/21-iceT-wiki/blob/main/CD%E1%84%8C%E1%85%A5%E1%86%AB%E1%84%8E%E1%85%A6%E1%84%92%E1%85%B3%EB%A6%84.png" alt="대체텍스트">
+
+***
+
+## 4. CD 구성 요소 및 트리거 조건
+### 4.1 브랜치/태그 기반 트리거 조건
+- `main` → 운영 환경 배포
+- `develop` → 스테이징 배포
+
+### 4.2 CI 연동 방식
+<ul>
+    <li><strong>CI 도구:</strong> GitHub Actions</li>
+    <li><strong>배포 흐름:</strong> 
+      <code>push to GitHub → GitHub Actions → build → upload to S3 → trigger AWS CodeDeploy → deploy to EC2</code>
+      <img width="497" alt="스크린샷 2025-05-01 오후 2 52 40" src="https://github.com/user-attachments/assets/7ccec8b5-8378-44b6-8534-a729cd76ea9d" />
+    </li>
+  </ul>
+
+  <h4>세부 절차</h4>
+  <ol>
+    <li>개발자가 <code>main</code> 또는 <code>develop</code> 브랜치에 push 또는 PR merge</li>
+    <li>GitHub Actions 워크플로우 실행
+      <ul>
+        <li>빌드 산출물 S3에 업로드</li>
+      </ul>
+    </li>
+    <li>S3 업로드 완료 후 <strong>AWS CodeDeploy</strong> 트리거
+      <ul>
+        <li><code>appspec.yml</code> 기반으로 배포 수행</li>
+        <li><code>BeforeInstall</code>, <code>AfterInstall</code>, <code>ApplicationStart</code> 스크립트 실행</li>
+      </ul>
+    </li>
+    <li>배포 성공 시 헬스 체크 및 Slack 알림 전송</li>
+  </ol>
+
+  <h4>사용 파일 예시</h4>
+  <ul>
+    <li><code>.github/workflows/deploy.yml</code> : GitHub Actions 설정 파일</li>
+    <li><code>appspec.yml</code> : CodeDeploy 배포 구성 파일</li>
+    <li><code>scripts/start.sh</code>, <code>scripts/stop.sh</code> : EC2 배포용 스크립트</li>
+  </ul>
+
+### 4.3 도구 선택 이유
+
+- **GitHub Actions**
+  - GitHub 저장소와 완벽하게 통합됨
+  - 간단한 YAML 기반 설정으로 유지보수 용이
+  - Secret 관리 및 브랜치 조건별 워크플로우 구성 용이
+
+- **AWS CodeDeploy**
+  - EC2 인스턴스에 자동 배포 가능
+  - AppSpec.yml 기반의 상세한 배포 제어 제공
+  - 배포 그룹 기반 롤백 및 헬스체크 설정 가능
+
+***
+
+## 5. 배포 스크립트 및 설정 명세
+
+### 5.1 배포 스크립트 구조 예시 (`deploy.sh`)
+
+### 5.2 환경 구성 파일 예시
+
+### 5.3 시크릿 관리 방식
+
+### 5.4 롤백 스크립트
+
+***
+
+## 6. 검증 및 모니터링
+### 6.1 배포 후 검증 방식
+* /health 엔드포인트를 통한 상태 확인
+
+* 테스트 트래픽을 통한 실제 기능 확인
+
+### 6.2 모니터링 시스템
+* CloudWatch 또는 Grafana 사용
+
+* Slack 또는 이메일 알림 설정
+
+### 6.3 실패 감지 및 알림 흐름
+* 배포 실패 시 Slack으로 자동 알림 전송
+
+* 수동 롤백 유도 또는 자동 재배포 실행
+
+### 6.4 배포 전 점검 사항 체크리스트
+항목 | 체크 여부 | 설명
+-- | -- | --
+배포 브랜치 확인 (main, develop) | ✅ | 의도한 브랜치인지 확인
+빌드 완료 및 에러 없음 | ✅ | CI 통과 여부 확인
+환경변수 설정 파일 확인 | ✅ | .env, application-prod.yml 등 존재 여부
+대상 서버 정상 작동 여부 | ✅ | SSH 접속, 디스크/메모리 여유 확인
+롤백 버전 존재 여부 | ✅ | 이전 버전 JAR 또는 Docker 이미지 확인
+DB 마이그레이션 적용 여부 검토 | ✅ | Flyway, Liquibase 등 사전 점검
+외부 연동 API 상태 확인 | ✅ | 결제, 인증 등 연동 서비스 정상 여부
+
+### 6.5 배포 후 점검 사항 체크리스트
+항목 | 체크 여부 | 설명
+-- | -- | --
+애플리케이션 기동 여부 | ✅ | systemctl, 프로세스 확인 등
+/health 엔드포인트 정상 응답 | ✅ | HTTP 200 응답
+주요 기능 정상 동작 여부 | ✅ | 회원가입, 문제풀이 등 실제 기능 테스트
+에러 로그 발생 여부 확인 | ✅ | journalctl, 로그 파일 확인
+리소스 사용량 점검 | ✅ | CPU, 메모리, 디스크 등
+모니터링 알람 없음 | ✅ | Slack, CloudWatch 등 알람 확인
+롤백 가능 상태 유지 | ✅ | 직전 배포 파일 또는 이미지 확인
+
+### 6.6 QA 체크리스트
+<table border="1" cellspacing="0" cellpadding="5">
+  <thead>
+    <tr>
+      <th>항목 번호</th>
+      <th>체크 항목</th>
+      <th>확인 여부</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>메인 페이지 정상 접속 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>로그인/회원가입 정상 작동 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>오늘의 문제 리스트 정상 표시 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>문제 상세 페이지 정상 조회 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>해설 페이지 정상 조회 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>주요 버튼(제출, 해설 확인 등) 정상 동작 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>에러 페이지(404, 500) 발생 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>응답 속도 지연 여부 확인 (API 호출)</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>배포 후 신규 에러 로그 유입 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>기타 이상 현상 발생 여부</td>
+      <td>✅ / ❌</td>
+    </tr>
+  </tbody>
+</table>
+
+***
+
+## 7. 운영 및 담당자 체계
+### 7.1 배포 담당자 및 역할 분담표
+<table border="1" cellspacing="0" cellpadding="5">
+  <thead>
+    <tr>
+      <th>항목</th>
+      <th>역할 설명</th>
+      <th>담당자</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>배포 승인자</td>
+      <td>최종 배포 승인</td>
+      <td>evan.kim</td>
+    </tr>
+    <tr>
+      <td>모니터링 담당자</td>
+      <td>배포 직후 시스템 상태 모니터링</td>
+      <td>noah.hwang, sophie.kim</td>
+    </tr>
+    <tr>
+      <td>롤백 담당자</td>
+      <td>장애 발생 시 즉시 롤백</td>
+      <td>evan.kim, noah.hwang</td>
+    </tr>
+    <tr>
+      <td>긴급 핫픽스 담당자</td>
+      <td>빠른 수정 및 재배포 담당</td>
+      <td>noah.hwang</td>
+    </tr>
+    <tr>
+      <td>사용자 문의 대응 담당자 (CS)</td>
+      <td>사용자 문제 대응</td>
+      <td>sophie.kim</td>
+    </tr>
+    <tr>
+      <td>리포트 정리 담당자</td>
+      <td>배포/QA 결과 기록 및 공유</td>
+      <td>sophie.kim</td>
+    </tr>
+    <tr>
+      <td>Slack 알림 담당자</td>
+      <td>배포 완료 등 알림 발송</td>
+      <td>evan.kim</td>
+    </tr>
+    <tr>
+      <td>QA 체크리스트 작성자</td>
+      <td>운영 QA 체크리스트 작성 및 점검</td>
+      <td>noah.hwang</td>
+    </tr>
+  </tbody>
+</table>
+
+***
+
+## 8. 배포 변화 및 기대 효과 요약
+### 8.1 CD 도입 전/후 프로세스 비교
+구분 | 기존 방식 | CD 도입 후
+-- | -- | --
+배포 시간 | 수동 배포, 30분 이상 | 자동화로 5분 이내
+오류 대응 | 수동 확인 및 복구 | 자동 알림 및 롤백 가능
+배포 빈도 | 주 1회 | 하루 1~2회 가능
+
+### 8.2 기대 효과
+* 배포 실수 감소
+
+* 빠른 롤백 가능
+
+* 팀 생산성 향상
