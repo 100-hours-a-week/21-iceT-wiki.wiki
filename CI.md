@@ -190,6 +190,7 @@ jobs:
           • 커밋: `${{ github.event.head_commit.message }}`
 
 ```
+---
 
 ### 5. **테스트 커버리지 목표**
 
