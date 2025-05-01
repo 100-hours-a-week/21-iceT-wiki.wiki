@@ -119,6 +119,91 @@ server {
 }
 ```
 
+### 6. 배포 스크립트(deploy.sh)
+
+```bash
+#!/bin/bash
+
+APP_DIR="/home/ubuntu/app"
+BACKUP_DIR="/home/ubuntu/backups"
+MAINTENANCE_MARKER="/var/www/html/MAINTENANCE_MODE"
+NGINX_CONF_TEST="nginx -t"
+NGINX_RELOAD="systemctl reload nginx"
+
+# ✅ 점검 모드 ON
+echo "[STEP 1] 점검 모드 활성화..."
+touch $MAINTENANCE_MARKER
+$NGINX_CONF_TEST && $NGINX_RELOAD
+
+echo "🛑 기존 프로세스 종료"
+pkill -f 'java -jar' || true
+pkill -f 'gunicorn' || true
+sudo systemctl stop nginx || true
+
+echo "📦 백업 수행"
+# 프론트엔드
+cp -r /var/www/html/* $BACKUP_DIR/frontend/ # 롤백용
+
+# 백엔드(Spring Boot)
+cp $APP_DIR/backend/app.jar $BACKUP_DIR/backend/app_rollback.jar  # 롤백용
+
+# FastAPI
+cp $APP_DIR/ai/app.py $BACKUP_DIR/ai/app_rollback.py  # 롤백용
+
+echo "🚀 서비스 실행"
+nohup java -jar $APP_DIR/backend/app.jar > ~/logs/app.log 2>&1 &
+nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
+sudo systemctl start nginx
+
+MAX_RETRY=3
+RETRY=0
+HEALTH=0
+
+echo "🔍 헬스체크 수행 중..."
+while [ $RETRY -lt $MAX_RETRY ]; do # 재시도 3회까지 가능
+  sleep 5
+  HEALTH=$(curl -s -o /dev/null -w "%{http_code}" --max-redirs 0 http://localhost:8080/healthcheck) # 리다이렉션 방지
+  echo "📡 응답 코드: $HEALTH (시도 ${RETRY}/${MAX_RETRY})"
+
+  if [ "$HEALTH" -eq 200 ]; then
+    break
+  fi
+
+  RETRY=$((RETRY + 1))
+done
+
+if [ "$HEALTH" -ne 200 ]; then
+  echo "❌ 헬스체크 실패. 롤백 시작"
+
+  echo "🔁 프론트엔드 롤백"
+  rm -rf /var/www/html/*
+  cp -r $BACKUP_DIR/frontend/* /var/www/html/
+
+  echo "🔁 백엔드 롤백"
+  pkill -f 'java -jar'
+  cp $BACKUP_DIR/backend/app_rollback.jar $APP_DIR/backend/app.jar
+  nohup java -jar $APP_DIR/backend/app.jar --server.port=8080 > ~/logs/app.log 2>&1 &
+
+  echo "🔁 FastAPI 롤백"
+  pkill -f 'gunicorn'
+  cp $BACKUP_DIR/ai/app_rollback.py $APP_DIR/ai/app.py
+  cd $APP_DIR/ai
+  nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
+
+  exit 1
+fi
+
+echo "✅ 배포 및 헬스체크 성공"
+
+# ✅ 점검 모드 OFF
+echo "[STEP 6] 점검 모드 해제..."
+rm -f $MAINTENANCE_MARKER
+$NGINX_CONF_TEST && $NGINX_RELOAD
+
+echo "✅ 배포 성공 및 점검 모드 해제 완료!"
+
+```
+
 <hr>
 <br>
 
@@ -285,93 +370,6 @@ fi
 4. AI 서버 (FastAPI) 코드 롤백 및 gunicorn 재시작
 
 5. Nginx 점검 페이지는 유지한 채 종료 (exit 1)
-   
-
-
-### 배포 스크립트(deploy.sh)
-
-```bash
-#!/bin/bash
-
-APP_DIR="/home/ubuntu/app"
-BACKUP_DIR="/home/ubuntu/backups"
-MAINTENANCE_MARKER="/var/www/html/MAINTENANCE_MODE"
-NGINX_CONF_TEST="nginx -t"
-NGINX_RELOAD="systemctl reload nginx"
-
-# ✅ 점검 모드 ON
-echo "[STEP 1] 점검 모드 활성화..."
-touch $MAINTENANCE_MARKER
-$NGINX_CONF_TEST && $NGINX_RELOAD
-
-echo "🛑 기존 프로세스 종료"
-pkill -f 'java -jar' || true
-pkill -f 'gunicorn' || true
-sudo systemctl stop nginx || true
-
-echo "📦 백업 수행"
-# 프론트엔드
-cp -r /var/www/html/* $BACKUP_DIR/frontend/ # 롤백용
-
-# 백엔드(Spring Boot)
-cp $APP_DIR/backend/app.jar $BACKUP_DIR/backend/app_rollback.jar  # 롤백용
-
-# FastAPI
-cp $APP_DIR/ai/app.py $BACKUP_DIR/ai/app_rollback.py  # 롤백용
-
-echo "🚀 서비스 실행"
-nohup java -jar $APP_DIR/backend/app.jar > ~/logs/app.log 2>&1 &
-nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
-sudo systemctl start nginx
-
-MAX_RETRY=3
-RETRY=0
-HEALTH=0
-
-echo "🔍 헬스체크 수행 중..."
-while [ $RETRY -lt $MAX_RETRY ]; do # 재시도 3회까지 가능
-  sleep 5
-  HEALTH=$(curl -s -o /dev/null -w "%{http_code}" --max-redirs 0 http://localhost:8080/healthcheck) # 리다이렉션 방지
-  echo "📡 응답 코드: $HEALTH (시도 ${RETRY}/${MAX_RETRY})"
-
-  if [ "$HEALTH" -eq 200 ]; then
-    break
-  fi
-
-  RETRY=$((RETRY + 1))
-done
-
-if [ "$HEALTH" -ne 200 ]; then
-  echo "❌ 헬스체크 실패. 롤백 시작"
-
-  echo "🔁 프론트엔드 롤백"
-  rm -rf /var/www/html/*
-  cp -r $BACKUP_DIR/frontend/* /var/www/html/
-
-  echo "🔁 백엔드 롤백"
-  pkill -f 'java -jar'
-  cp $BACKUP_DIR/backend/app_rollback.jar $APP_DIR/backend/app.jar
-  nohup java -jar $APP_DIR/backend/app.jar --server.port=8080 > ~/logs/app.log 2>&1 &
-
-  echo "🔁 FastAPI 롤백"
-  pkill -f 'gunicorn'
-  cp $BACKUP_DIR/ai/app_rollback.py $APP_DIR/ai/app.py
-  cd $APP_DIR/ai
-  nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
-
-  exit 1
-fi
-
-echo "✅ 배포 및 헬스체크 성공"
-
-# ✅ 점검 모드 OFF
-echo "[STEP 6] 점검 모드 해제..."
-rm -f $MAINTENANCE_MARKER
-$NGINX_CONF_TEST && $NGINX_RELOAD
-
-echo "✅ 배포 성공 및 점검 모드 해제 완료!"
-
-```
 
 
 
