@@ -118,6 +118,102 @@ server {
 
 ### 6. 배포 스크립트
 
+**Nginx 환경 설정 스크립트**
+```bash
+
+#!/bin/bash
+
+set -e  # 에러 발생 시 중단
+
+DOMAIN="ktbkoco.com"
+APP_DIR="/home/ubuntu/21-iceT-fe/koco"
+NGINX_HTML_DIR="/var/www/html"
+MYAPP_CONF="/etc/nginx/sites-available/myapp.conf"
+
+echo "✅ Nginx 설치"
+sudo apt install -y nginx
+
+echo "✅ Nginx 자동 시작 설정 및 시작"
+sudo systemctl enable nginx
+sudo systemctl start nginx
+
+echo "✅ Nginx 가상서버 디렉토리 생성"
+sudo mkdir -p /etc/nginx/sites-available
+sudo mkdir -p /etc/nginx/sites-enabled
+
+echo "✅ 초기 HTTP 설정 (Certbot용) 작성"
+sudo tee "$MYAPP_CONF" > /dev/null <<EOF
+server {
+    listen 80;
+    server_name $DOMAIN www.$DOMAIN;
+
+    location / {
+        root $NGINX_HTML_DIR;
+        index index.html;
+        try_files \$uri \$uri/ /index.html;
+    }
+}
+EOF
+
+echo "✅ 심볼릭 링크 생성"
+sudo ln -sf "$MYAPP_CONF" /etc/nginx/sites-enabled/myapp.conf
+
+echo "✅ Nginx 문법 테스트 및 reload"
+sudo nginx -t
+sudo systemctl reload nginx
+
+echo "✅ Certbot 설치 및 HTTPS 인증서 발급"
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d $DOMAIN
+
+echo "✅ React 앱 빌드 결과 복사"
+cd "$APP_DIR"
+npm run build
+sudo rm -rf $NGINX_HTML_DIR/*
+sudo cp -r dist/* $NGINX_HTML_DIR/
+
+echo "✅ HTTPS 리디렉션 및 프록시 설정으로 myapp.conf 덮어쓰기"
+sudo tee "$MYAPP_CONF" > /dev/null <<EOF
+server {
+    listen 80;
+    server_name $DOMAIN www.$DOMAIN;
+
+    location / {
+        return 301 https://\$host\$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    server_name $DOMAIN www.$DOMAIN;
+
+    ssl_certificate /etc/letsencrypt/live/$DOMAIN/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem;
+
+    location / {
+        root $NGINX_HTML_DIR;
+        index index.html;
+        try_files \$uri \$uri/ /index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://localhost:8080;
+        proxy_set_header Host \$http_host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+}
+EOF
+
+echo "✅ Nginx 문법 테스트 및 최종 reload"
+sudo nginx -t
+sudo systemctl reload nginx
+
+echo "🎉 Nginx 설정 완료: https://$DOMAIN 에서 React + API 서비스 작동 중"
+
+```
+
 **프론트엔드 배포 스크립트**
 ```bash
 
