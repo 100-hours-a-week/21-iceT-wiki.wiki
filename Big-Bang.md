@@ -264,9 +264,29 @@ echo "배포 완료! React 앱이 http://$DOMAIN 에서 서비스 중"
 
 **FastAPI 배포 스크립트**
 ```bash
+#!/bin/bash
 
+# 오류 발생 시 즉시 종료
+set -e
 
+echo "0. 프로젝트 디렉토리로 이동"
+cd /home/ubuntu/21-iceT-ai
 
+echo "1. 최신 코드 가져오기 (git pull)"
+git pull
+
+echo "2. 가상환경 활성화"
+source venv/bin/activate
+
+echo "3. 패키지 설치"
+if [ -f "requirements.txt" ]; then
+    pip install -r requirements.txt
+else
+    echo "requirements.txt 파일이 없습니다."
+fi
+
+echo "4. 서버 실행 (uvicorn)"
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 > server.log 2>&1 &
 ```
 
 
