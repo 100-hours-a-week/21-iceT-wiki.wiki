@@ -17,7 +17,7 @@
 | 백엔드       | Spring Boot (Java 21) |
 | AI 서버      | FastAPI |
 | DB           | MySQL (로컬 설치) |
-| 배포 방식    | EC2 인스턴스 접속 -> `git pull`로 코드 받아오기 → 배포 스크립트 실행 |
+| 배포 방식    | EC2 인스턴스 접속 -> `git pull`로 코드 받아오기 → .sh 배포 스크립트 실행 |
 | 배포 도구    | ssh, git |
 | 프로세스 관리 | systemd |
 | 빌드 도구    | npm, Gradle, pip |
@@ -53,10 +53,10 @@
 
 | 점검 항목         | 담당자 | 점검 방법                           |
 |------------------|--------|------------------------------------|
-| 프론트엔드 작동 확인 | noah   | 브라우저에서 주요 페이지 직접 확인 (새로고침 포함) |
-| 백엔드 작동 확인     | sophie | `curl`, Postman으로 주요 API 호출 테스트 |
-| AI 응답 확인        | evan   | API 호출로 모델 응답 확인 (예: 챗, 추천 등) |
-| 로그 확인           | 전체   | `tail -f`, `journalctl -u 서비스명` 등으로 오류 여부 확인 |
+| 프론트엔드 작동 확인 |sophie| 브라우저에서 주요 페이지 직접 확인 (새로고침 포함) |
+| 백엔드 작동 확인     |evan| `curl`, `Postman`으로 주요 API 호출 테스트 |
+| AI 응답 확인        |noah| API 호출로 모델 응답 확인 (문제 해설 제공) |
+| 로그 확인           | 전체   | `tail -f`, `journalctl -u 서비스명` 으로 오류 여부 확인 |
 | 롤백 여부 확인      | 전체   | 백업본 복구 여부, 롤백 스크립트 정상 작동 확인 |
 
 
@@ -83,18 +83,19 @@
 
 | 작업 항목     | 소요 시간 | 다운타임 | 비고 |
 |---------------|-----------|-----------|------|
-| 프론트 배포    | 약 1분     | 없음      | 정적 파일 단순 복사 |
-| 백엔드 배포    | 약 2~3분     | 있음 (최대 30초) | 프로세스 종료 후 jar 실행 및 헬스체크 포함 |
-| AI 서버 배포   | 약 2~3분     | 있음 (최대 1분)  | gunicorn 재시작 및 모델 로딩 포함 |
+| 프론트 배포    | 약 1분     | 있음(최대 30초) | 백업 폴더의 정적 파일 단순 복사 |
+| 백엔드 배포    | 약 2~3분     | 있음 (최대 30초) | 프로세스 종료 후 백업 폴더의 jar 실행 및 헬스체크 포함 |
+| AI 서버 배포   | 약 30초     | 있음 (최대 1분)  | 백업 폴더로 이동 후 gunicorn 재시작 |
+
+### 5. 수동 롤백 전략
+전략 설명
+> EC2 인스턴스에 별도의 백업 폴더를 생성해 이전 빌드 산출물을 보관하고, 문제가 발생했을 경우 해당 파일을 수동으로 복원한 뒤 명령어를 입력해 롤백을 수행하는 전략으로 대응.
 
 
+### 6. 다운 타임 발생 시 혹은 배포 실패 시 시나리오 - HTML Maintenance Page
 
-### 5. 다운 타임 발생 시 혹은 배포 실패 시 시나리오 - HTML Maintenance Page
 
-#### 📌 목적
-배포 중 다운타임이 발생하거나 서버가 정상 작동하지 않을 경우, 사용자에게 서비스 점검 안내 페이지(공지사항)를 표시하여 사용자 혼란을 방지합니다.
-
-#### 📁 디렉토리 구조
+#### 디렉토리 구조
 
 ```bash
 /var/www/html/
@@ -103,7 +104,7 @@
 
 ```
 
-#### 📄 nginx.conf
+#### nginx.conf
 ```
 server {
     listen 80;
@@ -116,7 +117,7 @@ server {
 }
 ```
 
-### 6. 배포 스크립트
+### 7. 배포 스크립트
 
 **Nginx 환경 설정 스크립트**
 ```bash
@@ -130,18 +131,18 @@ APP_DIR="/home/ubuntu/21-iceT-fe/koco"
 NGINX_HTML_DIR="/var/www/html"
 MYAPP_CONF="/etc/nginx/sites-available/myapp.conf"
 
-echo "✅ Nginx 설치"
+echo "Nginx 설치"
 sudo apt install -y nginx
 
-echo "✅ Nginx 자동 시작 설정 및 시작"
+echo "Nginx 자동 시작 설정 및 시작"
 sudo systemctl enable nginx
 sudo systemctl start nginx
 
-echo "✅ Nginx 가상서버 디렉토리 생성"
+echo "Nginx 가상서버 디렉토리 생성"
 sudo mkdir -p /etc/nginx/sites-available
 sudo mkdir -p /etc/nginx/sites-enabled
 
-echo "✅ 초기 HTTP 설정 (Certbot용) 작성"
+echo "초기 HTTP 설정 (Certbot용) 작성"
 sudo tee "$MYAPP_CONF" > /dev/null <<EOF
 server {
     listen 80;
@@ -155,24 +156,24 @@ server {
 }
 EOF
 
-echo "✅ 심볼릭 링크 생성"
+echo "심볼릭 링크 생성"
 sudo ln -sf "$MYAPP_CONF" /etc/nginx/sites-enabled/myapp.conf
 
-echo "✅ Nginx 문법 테스트 및 reload"
+echo "Nginx 문법 테스트 및 reload"
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "✅ Certbot 설치 및 HTTPS 인증서 발급"
+echo "Certbot 설치 및 HTTPS 인증서 발급"
 sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx -d $DOMAIN
 
-echo "✅ React 앱 빌드 결과 복사"
+echo "React 앱 빌드 결과 복사"
 cd "$APP_DIR"
 npm run build
 sudo rm -rf $NGINX_HTML_DIR/*
 sudo cp -r dist/* $NGINX_HTML_DIR/
 
-echo "✅ HTTPS 리디렉션 및 프록시 설정으로 myapp.conf 덮어쓰기"
+echo "HTTPS 리디렉션 및 프록시 설정으로 myapp.conf 덮어쓰기"
 sudo tee "$MYAPP_CONF" > /dev/null <<EOF
 server {
     listen 80;
@@ -206,11 +207,11 @@ server {
 }
 EOF
 
-echo "✅ Nginx 문법 테스트 및 최종 reload"
+echo "Nginx 문법 테스트 및 최종 reload"
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "🎉 Nginx 설정 완료: https://$DOMAIN 에서 React + API 서비스 작동 중"
+echo "Nginx 설정 완료: https://$DOMAIN 에서 React + API 서비스 작동 중"
 
 ```
 
@@ -227,29 +228,29 @@ BUILD_DIR="$APP_DIR/koco/dist"          # React 빌드 결과물 경로
 NGINX_HTML_DIR="/var/www/html"      # Nginx가 서빙하는 경로
 PROJECT_SUBDIR="koco"
 
-echo "✅ React 프로젝트 디렉토리 이동"
+echo "React 프로젝트 디렉토리 이동"
 cd $APP_DIR
 
-echo "✅ 기존 빌드 결과 삭제"
+echo "기존 빌드 결과 삭제"
 rm -rf $BUILD_DIR
 
-echo "✅ 최신 소스 Pull"
+echo "최신 소스 Pull"
 git pull origin main
 
-echo "✅ 프로젝트 디렉토리 이동"
+echo "프로젝트 디렉토리 이동"
 cd $APP_DIR/$PROJECT_SUBDIR
 
-echo "✅ React 앱 빌드"
+echo "React 앱 빌드"
 npm run build
 
-echo "✅ Nginx 경로로 빌드 결과 복사"
+echo "Nginx 경로로 빌드 결과 복사"
 sudo rm -rf $NGINX_HTML_DIR/*
 sudo cp -r $BUILD_DIR/* $NGINX_HTML_DIR/
 
-echo "✅ Nginx 서버 리로드"
+echo "Nginx 서버 리로드"
 sudo systemctl reload nginx
 
-echo "🎉 배포 완료! React 앱이 http://$DOMAIN 에서 서비스 중"
+echo "배포 완료! React 앱이 http://$DOMAIN 에서 서비스 중"
 ```
 ---
 
@@ -268,8 +269,46 @@ echo "🎉 배포 완료! React 앱이 http://$DOMAIN 에서 서비스 중"
 
 ```
 
-<hr>
+
+
 <br>
+
+### 배포 체크리스트
+
+| 단계 | 항목                    | 완료 | 담당자 | 비고                |
+|------|-------------------------|------|--------|---------------------|
+| 1    | 서버 인프라 준비           | [ ]  | 전체   | AWS EC2(풀스택), 온프레미스 DB 서버 준비 및 네트워크 연결 확인         |
+| 1    | 서버 OS 업데이트 | [ ]  | 전체   | - `sudo apt update && sudo apt upgrade -y`<br>- 보안 패치 및 시스템 최신화   |
+| 1    | 필수 패키지 설치     | [ ]  | 전체 | Git, Node.js, Nginx, Python 등 서비스 구성에 필요한 기본 패키지 설치         |
+| 2    | Route 53 도메인 구입 및 관리   | [ ]  | noah | 도메인 등록 시 Hosted Zone 자동 생성                                |
+| 2    | A 레코드 등록 (도메인 → IP 매핑) | [ ]  | noah | 타입: A / 값: EC2 퍼블릭 IP                                          |
+| 2    | Nginx 설치 및 리버스 프록시 설정 | [ ]  | sophie | `/etc/nginx/sites-available/default` 수정하여 리버스 프록시 설정     |
+| 2    | Certbot 설치                   | [ ]  | sophie | `sudo apt install certbot python3-certbot-nginx -y`                 |
+| 2    | SSL 인증서 발급                | [ ]  | sophie | `sudo certbot --nginx -d ktbkoco.com -d www.ktbkoco.com`                  |
+| 2    | SSL 인증서 자동 갱신 설정      | [ ]  | sophie | `crontab`에 certbot 자동 갱신 명령 등록                             |
+| 3    | 소스 코드 git clone          | [ ]  | 전체 | 서버에 각 레포지토리 clone 후 프론트/백엔드/AI 브랜치 최신 상태로 유지 |
+| 3    | .env 환경변수 파일 작성      | [ ]  | 전체     | 민감 정보 포함, `.gitignore` 등록 필수                              |
+| 3    | 패키지 설치 및 실행 확인     | [ ]  | 전체     | Python 가상환경(vnv) 활성화, `requirements.txt` 기반 설치 및 실행   |
+| 3    | 배포 스크립트 작동 확인      | [ ]  | 전체     | `deploy.sh` 실행으로 배포 자동화 확인                               |
+| 3    | DB 백업 파일 준비            | [ ]  | 전체 | `mysqldump` 사용, `db_backup.sql` 등으로 저장                        |
+| 3    | 코드 백업 파일 생성          | [ ]  | 전체     | `tar -czvf app_backup_$(date).tar.gz ./app_directory/`               |
+| 3    | .env 백업                    | [ ]  | 전체     | `/home/ubuntu/backup/`에 암호화된 상태로 저장                        |
+| 3    | 백업 위치 이중화             | [ ]  | 전체 | 서버 외에도 S3 등 외부 스토리지에 이중 백업                         |
+| 4    | React 빌드 및 Nginx 서빙     | [ ]  | sophie | `npm run build` 후 Nginx 루트 경로(`/var/www/html`)에 배포           |
+| 4    | FastAPI 서버 실행            | [ ]  | noah    | `uvicorn main:app --host 0.0.0.0 --port 8000`                         |
+| 4    | Spring Boot 서버 실행        | [ ]  | evan | `./gradlew build` → `java -jar build/libs/app.jar`                    |
+| 4    | API 정상 작동 검증           | [ ]  | 전체     | Postman 또는 curl로 로그인, 회원가입, 조회 등 주요 API 확인          |
+| 5    | MySQL 설치                      | [ ]  | noah   | 온프레미스 서버에 설치, API 서버와 연결 확인                        |
+| 5    | DB 백업 스크립트 작성           | [ ]  | 전체   | `mysqldump` 기반 자동 백업 스크립트 작성                            |
+| 5    | DB 복구 테스트                  | [ ]  | 전체   | 백업 → 별도 인스턴스에 복구 → 무결성 확인                          |
+| 5    | 애플리케이션 복구 테스트        | [ ]  | 전체       | git pull + .env로 신규 서버에 재배포 및 정상 동작 확인             |
+| 5    | 모니터링 복구 테스트            | [ ]  | 전체   | Prometheus, Grafana 재설치 후 설정 복원 및 정상 시각화 확인        |
+| 6    | Prometheus 설치                 | [ ]  | 전체   | 서버 및 애플리케이션 메트릭 수집, `node_exporter` 포함               |
+| 6    | Grafana 설치                    | [ ]  | 전체   | Prometheus 연동, 시스템 리소스 및 API 응답 시간 대시보드 구성       |
+| 6    | Loki + Fluent Bit 설치          | [ ]  | 전체   | Fluent Bit으로 로그 수집 → Loki에 저장 → Grafana에서 조회 가능     |
+| 6    | AlertManager 설치 및 설정       | [ ]  | 전체   | CPU 90% 초과 등 임계치 알림 설정, Slack 연동                         |
+
+<hr>
 
 ## 3.도입 배경 및 한계 분석: 
 ### 1. 도입 배경 (왜 Big Bang 배포를 선택했는가?)
@@ -389,49 +428,3 @@ echo "🎉 배포 완료! React 앱이 http://$DOMAIN 에서 서비스 중"
 | **S3 standard** | $0.025/GB |
 | **Route53** | $0.50/월(호스팅존) + $0.40/백만 쿼리(DNS 조회 쿼리) |
 
-<hr>
-<br>
-
-## 4.추가 자료(선택): 
-이해를 돕기 위한 보조 자료가 있다면 포함 가능합니다. 예를 들어, 배포 절차를 시간 순으로 나열한 **플로우차트**, 수작업 배포와 자동화 배포를 비교한 **표** 등을 활용해도 좋습니다.
-
-### 수동 롤백 전략
-📑 전략 설명
-> EC2 인스턴스에 별도의 백업 폴더를 생성해 이전 빌드 산출물을 보관하고, 문제가 발생했을 경우 해당 파일을 수동으로 복원한 뒤 명령어를 입력해 롤백을 수행하는 전략이다.
-
-<br>
-
-### 배포 체크리스트
-
-| 단계 | 항목                    | 완료 | 담당자 | 비고                |
-|------|-------------------------|------|--------|---------------------|
-| 1    | 서버 인프라 준비           | [ ]  | 전체   | AWS EC2(풀스택), 온프레미스 DB 서버 준비 및 네트워크 연결 확인         |
-| 1    | 서버 OS 업데이트 | [ ]  | 전체   | - `sudo apt update && sudo apt upgrade -y`<br>- 보안 패치 및 시스템 최신화   |
-| 1    | 필수 패키지 설치     | [ ]  | 전체 | Git, Node.js, Nginx, Python 등 서비스 구성에 필요한 기본 패키지 설치         |
-| 2    | Route 53 도메인 구입 및 관리   | [ ]  | noah | 도메인 등록 시 Hosted Zone 자동 생성                                |
-| 2    | A 레코드 등록 (도메인 → IP 매핑) | [ ]  | noah | 타입: A / 값: EC2 퍼블릭 IP                                          |
-| 2    | Nginx 설치 및 리버스 프록시 설정 | [ ]  | sophie | `/etc/nginx/sites-available/default` 수정하여 리버스 프록시 설정     |
-| 2    | Certbot 설치                   | [ ]  | sophie | `sudo apt install certbot python3-certbot-nginx -y`                 |
-| 2    | SSL 인증서 발급                | [ ]  | sophie | `sudo certbot --nginx -d ktbkoco.com -d www.ktbkoco.com`                  |
-| 2    | SSL 인증서 자동 갱신 설정      | [ ]  | sophie | `crontab`에 certbot 자동 갱신 명령 등록                             |
-| 3    | 소스 코드 git clone          | [ ]  | 전체 | 서버에 각 레포지토리 clone 후 프론트/백엔드/AI 브랜치 최신 상태로 유지 |
-| 3    | .env 환경변수 파일 작성      | [ ]  | 전체     | 민감 정보 포함, `.gitignore` 등록 필수                              |
-| 3    | 패키지 설치 및 실행 확인     | [ ]  | 전체     | Python 가상환경(vnv) 활성화, `requirements.txt` 기반 설치 및 실행   |
-| 3    | 배포 스크립트 작동 확인      | [ ]  | 전체     | `deploy.sh` 실행으로 배포 자동화 확인                               |
-| 3    | DB 백업 파일 준비            | [ ]  | 전체 | `mysqldump` 사용, `db_backup.sql` 등으로 저장                        |
-| 3    | 코드 백업 파일 생성          | [ ]  | 전체     | `tar -czvf app_backup_$(date).tar.gz ./app_directory/`               |
-| 3    | .env 백업                    | [ ]  | 전체     | `/home/ubuntu/backup/`에 암호화된 상태로 저장                        |
-| 3    | 백업 위치 이중화             | [ ]  | 전체 | 서버 외에도 S3 등 외부 스토리지에 이중 백업                         |
-| 4    | React 빌드 및 Nginx 서빙     | [ ]  | sophie | `npm run build` 후 Nginx 루트 경로(`/var/www/html`)에 배포           |
-| 4    | FastAPI 서버 실행            | [ ]  | noah    | `uvicorn main:app --host 0.0.0.0 --port 8000`                         |
-| 4    | Spring Boot 서버 실행        | [ ]  | evan | `./gradlew build` → `java -jar build/libs/app.jar`                    |
-| 4    | API 정상 작동 검증           | [ ]  | 전체     | Postman 또는 curl로 로그인, 회원가입, 조회 등 주요 API 확인          |
-| 5    | MySQL 설치                      | [ ]  | noah   | 온프레미스 서버에 설치, API 서버와 연결 확인                        |
-| 5    | DB 백업 스크립트 작성           | [ ]  | 전체   | `mysqldump` 기반 자동 백업 스크립트 작성                            |
-| 5    | DB 복구 테스트                  | [ ]  | 전체   | 백업 → 별도 인스턴스에 복구 → 무결성 확인                          |
-| 5    | 애플리케이션 복구 테스트        | [ ]  | 전체       | git pull + .env로 신규 서버에 재배포 및 정상 동작 확인             |
-| 5    | 모니터링 복구 테스트            | [ ]  | 전체   | Prometheus, Grafana 재설치 후 설정 복원 및 정상 시각화 확인        |
-| 6    | Prometheus 설치                 | [ ]  | 전체   | 서버 및 애플리케이션 메트릭 수집, `node_exporter` 포함               |
-| 6    | Grafana 설치                    | [ ]  | 전체   | Prometheus 연동, 시스템 리소스 및 API 응답 시간 대시보드 구성       |
-| 6    | Loki + Fluent Bit 설치          | [ ]  | 전체   | Fluent Bit으로 로그 수집 → Loki에 저장 → Grafana에서 조회 가능     |
-| 6    | AlertManager 설치 및 설정       | [ ]  | 전체   | CPU 90% 초과 등 임계치 알림 설정, Slack 연동                         |
