@@ -229,7 +229,8 @@ CD(Continuous Delivery/Deployment) 파이프라인은 Blue-Green 또는 카나�
 
 ## 5. 배포 스크립트 및 설정 명세
 
-### 5.1 배포 스크립트 구조 예시 (`deploy.sh`)
+### 5.1 배포 스크립트 구조
+#### Cloud/deploy.yml
 
 ### 5.2 환경 구성 파일 예시
 
