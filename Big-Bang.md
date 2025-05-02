@@ -83,14 +83,55 @@
 
 | 작업 항목     | 소요 시간 | 다운타임 | 비고 |
 |---------------|-----------|-----------|------|
-| 프론트 배포    | 약 1분     | 있음(최대 30초) | 백업 폴더의 정적 파일 단순 복사 |
+| 프론트 배포    | 약 1분     | 있음(최대 30초) | 정적 파일 단순 복사 |
 | 백엔드 배포    | 약 2~3분     | 있음 (최대 30초) | 프로세스 종료 후 백업 폴더의 jar 실행 및 헬스체크 포함 |
-| AI 서버 배포   | 약 30초     | 있음 (최대 1분)  | 백업 폴더로 이동 후 gunicorn 재시작 |
+| AI 서버 배포   | 약 30초     | 있음 (최대 1분)  | gunicorn 재시작 |
 
 ### 5. 수동 롤백 전략
-전략 설명
-> EC2 인스턴스에 별도의 백업 폴더를 생성해 이전 빌드 산출물을 보관하고, 문제가 발생했을 경우 해당 파일을 수동으로 복원한 뒤 명령어를 입력해 롤백을 수행하는 전략으로 대응.
 
+> 배포 과정에서 문제가 발생하거나, 헬스체크 등 자동 롤백 로직이 작동하지 않았을 경우, EC2 인스턴스에 별도의 백업 폴더를 생성해 이전 빌드 산출물을 보관하고, 문제가 발생했을 경우 해당 파일을 수동으로 복원한 뒤 명령어를 입력해 롤백을 수행하는 전략으로 대응.
+
+
+<h3>사전 준비</h3>
+
+항목 | 설명
+-- | --
+버전 백업 | old_version, new_version으로 나눠 백업 디렉토리 유지
+배포 전 백업 | 배포 직전에 /var/www/html, JAR, AI 소스 등 전체 백업
+롤백 스크립트 | 프론트/백엔드/AI 각각 수동 복원 가능한 명령어 준비
+점검용 HTML | 긴급 공지 띄울 수 있는 점검 페이지 HTML 준비
+
+### 디렉토리 구조
+
+```bash
+/var/www/old_version/     # 이전 정적 파일 (Frontend)
+/var/www/new_version/     # 신규 정적 파일
+/app/backend/app_rollback.jar  # 이전 백엔드 JAR
+/app/ai/app_rollback.py        # 이전 AI 서버 코드
+
+```
+
+---
+
+### 수동 롤백 명령어
+
+```bash
+# 1. 프론트엔드 롤백
+sudo rm -rf /var/www/html/*
+sudo cp -r /var/www/old_version/* /var/www/html/
+
+# 2. 백엔드 롤백
+pkill -f 'java -jar'
+cp /app/backend/app_rollback.jar /app/backend/app.jar
+nohup java -jar /app/backend/app.jar --server.port=8080 > ~/logs/app.log 2>&1 &
+
+# 3. AI 서버 롤백
+pkill -f 'gunicorn'
+cp /app/ai/app_rollback.py /app/ai/app.py
+cd /app/ai
+nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
+
+```
 
 ### 6. 다운 타임 발생 시 혹은 배포 실패 시 시나리오 - HTML Maintenance Page
 
