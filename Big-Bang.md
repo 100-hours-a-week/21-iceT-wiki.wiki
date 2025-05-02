@@ -297,9 +297,99 @@ echo "배포 완료! React 앱이 http://$DOMAIN 에서 서비스 중"
 
 **백엔드 배포 스크립트**
 ```bash
+# 1. 기본 환경 변수 설정
+REPO_URL="https://github.com/100-hours-a-week/21-iceT-be"    # Git 저장소 URL (배포할 프로젝트)
+APP_DIR="/home/ubuntu/koco-backend"                       # 소스코드를 클론할 디렉터리
+BRANCH="main"                                           # 배포할 Git 브랜치
+PUBLIC_IP=$(curl -s http://169.254.169.254/latest/meta-data/public-ipv4)  # 실행중인 ec2 퍼블릭 아이피
+HEALTH_CHECK_URL="http://${PUBLIC_IP}:8080/health"      # 서버 기동 후 헬스 체크할 엔드포인트
+LOG_FILE="/home/ubuntu/Log/bakckend-deploy.log"                    # 배포 과정을 기록할 로그 파일
+SLACK_WEBHOOK_URL="https://hooks.slack.com/services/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"  # Slack 알림 Webhook URL
 
 
+# /home/ubuntu/Log/bakckend-deploy.log 만들어주어야 함
+# ./sh 실행권한 필요 
 
+# Slack 메시지를 보내는 함수 정의
+function send_slack_message() {
+  local message="$1"
+  curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"$message\"}" $SLACK_WEBHOOK_URL
+}
+
+
+# 1. Git 저장소를 클론 (소스코드 가져오기)
+echo "[Step] Git 저장소 클론 시작" | tee -a $LOG_FILE
+
+# Git 클론 실행: 표준 출력(stdout)과 표준 에러(stderr)를 모두 로그에 저장
+git clone --branch "$BRANCH" "$REPO_URL" "$APP_DIR" >> "$LOG_FILE" 2>&1
+
+# 실패 시 슬랙 알림 + 로그 저장
+if [ $? -ne 0 ]; then
+  echo "[Error] Git 클론 실패" | tee -a "$LOG_FILE"
+  send_slack_message ":x: [Koko 배포] Git 클론 실패. 상세 로그는 서버의 로그 파일을 확인하세요."
+  exit 1
+fi
+
+# 2. 클론한 프로젝트 디렉토리로 이동
+echo "[Step] 디렉토리 이동: $APP_DIR/Koco" | tee -a "$LOG_FILE"
+cd "$APP_DIR/Koco" >>"$LOG_FILE" 2>&1
+
+if [ $? -ne 0 ]; then
+  echo "[Error] 디렉토리 이동 실패: $APP_DIR/Koco 경로가 존재하지 않거나 권한이 없습니다." | tee -a "$LOG_FILE"
+  send_slack_message ":x: [Koko 배포] 디렉토리 이동 실패 - $APP_DIR/Koco"
+  exit 1
+fi
+
+# 3. Spring Boot 프로젝트 빌드 (테스트 코드는 제외)
+echo "[Step] 프로젝트 빌드 시작" | tee -a "$LOG_FILE"
+./gradlew clean build -x test >> "$LOG_FILE" 2>&1
+
+if [ $? -ne 0 ]; then
+  echo "[Error] 빌드 실패" | tee -a "$LOG_FILE"
+  send_slack_message ":x: [Koko 배포] 빌드 실패"
+  exit 1
+fi
+
+# 빌드된 JAR 파일명 추출하여 환경변수에 저장
+JAR_NAME=$(basename "$(ls -t build/libs/*.jar 2>/dev/null | grep -v 'plain' | head -n 1)")
+
+# 추출 성공 여부 확인
+if [ -z "$JAR_NAME" ]; then
+  echo "[Error] JAR 파일이 존재하지 않음" | tee -a "$LOG_FILE"
+  send_slack_message ":x: [Koko 배포] JAR 파일 탐색 실패"
+  exit 1
+fi
+
+echo "[Info] JAR 파일 이름: $JAR_NAME" | tee -a "$LOG_FILE"
+
+# 4. 빌드 결과물(JAR 파일)을 복사하여 실행 준비
+echo "[Step] 빌드 결과 복사" | tee -a "$LOG_FILE"
+cp build/libs/$JAR_NAME "/home/ubuntu" >> "$LOG_FILE" 2>&1
+
+if [ $? -ne 0 ]; then
+  echo "[Error] JAR 복사 실패" | tee -a "$LOG_FILE"
+  send_slack_message ":x: [Koko 배포] JAR 복사 실패"
+  exit 1
+fi
+
+# 5. 새 JAR 애플리케이션 실행 (백그라운드로)
+echo "[Step] 새 버전 애플리케이션 실행" | tee -a "$LOG_FILE"
+nohup java -jar "/home/ubuntu/$JAR_NAME" >> "$LOG_FILE" 2>&1
+
+if [ $? -ne 0 ]; then
+  echo "[Error] 애플리케이션 실행 실패" | tee -a "$LOG_FILE"
+  send_slack_message ":x: [Koko 배포] 애플리케이션 실행 실패"
+  exit 1
+fi
+
+
+# 6. 서버가 완전히 기동될 시간을 벌기 위해 대기
+echo "[Step] 애플리케이션 기동 대기 (10초)" | tee -a $LOG_FILE
+sleep 10
+
+# # 9. 헬스 체크 (서버 정상 기동 확인)
+# echo "[Step] 헬스 체크 시작" | tee -a $LOG_FILE
+# HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://${PUBLIC_IP}:8080/actuator/health")
 ```
 ---
 
