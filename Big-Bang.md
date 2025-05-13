@@ -147,14 +147,11 @@ nohup gunicorn -w 2 -b 127.0.0.1:8000 app:app > ~/logs/ai.log 2>&1 &
 
 #### nginx.conf
 ```
-server {
-    listen 80;
-    server_name ktbkoco.com;
-
-    if (-f /var/www/html/MAINTENANCE_MODE) {
-        root /var/www/html;
-        index maintenance.html;
-    }
+location / { 
+     if (-f \$document_root/MAINTENANCE_MODE) {
+            return 302 /maintenance.html; 
+     } 
+     try_files \$uri \$uri/ /index.html; 
 }
 ```
 
@@ -165,25 +162,21 @@ server {
 
 #!/bin/bash
 
-set -e  # 에러 발생 시 중단
-
+set -e  # 에러 발생 시 
 DOMAIN="ktbkoco.com"
-APP_DIR="/home/ubuntu/21-iceT-fe/koco"
+EMAIL="kimmin4051@naver.com"  # 인증서 발급 이메일 (필수)
 NGINX_HTML_DIR="/var/www/html"
-MYAPP_CONF="/etc/nginx/sites-available/myapp.conf"
+MYAPP_CONF="/etc/nginx/sites-available/koco-app.conf"
 
-echo "Nginx 설치"
-sudo apt install -y nginx
-
-echo "Nginx 자동 시작 설정 및 시작"
+echo "✅  Nginx 자동 시작 설정 및 시작"
 sudo systemctl enable nginx
 sudo systemctl start nginx
 
-echo "Nginx 가상서버 디렉토리 생성"
+echo "✅  Nginx 가상서버 디렉토리 생성"
 sudo mkdir -p /etc/nginx/sites-available
 sudo mkdir -p /etc/nginx/sites-enabled
 
-echo "초기 HTTP 설정 (Certbot용) 작성"
+echo "✅  초기 HTTP 설정 (Certbot용) 작성"
 sudo tee "$MYAPP_CONF" > /dev/null <<EOF
 server {
     listen 80;
@@ -197,31 +190,26 @@ server {
 }
 EOF
 
-echo "심볼릭 링크 생성"
-sudo ln -sf "$MYAPP_CONF" /etc/nginx/sites-enabled/myapp.conf
+echo "✅  심볼릭 링크 생성"
+sudo ln -sf "$MYAPP_CONF" /etc/nginx/sites-enabled/koco-app.conf
 
-echo "Nginx 문법 테스트 및 reload"
+echo "✅  Nginx 문법 테스트 및 reload"
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "Certbot 설치 및 HTTPS 인증서 발급"
+echo "✅  Certbot 설치 및 HTTPS 인증서 발급"
+sudo apt update
 sudo apt install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d $DOMAIN
+sudo certbot --nginx --redirect -d $DOMAIN -d www.$DOMAIN --non-interactive --agree-tos -m $EMAIL
 
-echo "React 앱 빌드 결과 복사"
-cd "$APP_DIR"
-npm run build
-sudo rm -rf $NGINX_HTML_DIR/*
-sudo cp -r dist/* $NGINX_HTML_DIR/
-
-echo "HTTPS 리디렉션 및 프록시 설정으로 myapp.conf 덮어쓰기"
+echo "✅  HTTPS 리디렉션 및 API 프록시 포함 설정 덮어쓰기"
 sudo tee "$MYAPP_CONF" > /dev/null <<EOF
 server {
     listen 80;
     server_name $DOMAIN www.$DOMAIN;
 
     location / {
-        return 301 https://\$host\$request_uri;
+        return 301 https://$host$request_uri;
     }
 }
 
@@ -232,13 +220,36 @@ server {
     ssl_certificate /etc/letsencrypt/live/$DOMAIN/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/$DOMAIN/privkey.pem;
 
-    location / {
-        root $NGINX_HTML_DIR;
-        index index.html;
-        try_files \$uri \$uri/ /index.html;
+    root $NGINX_HTML_DIR;
+    index index.html;
+
+    #www → non-www 리디렉션
+    if (\$host = www.$DOMAIN) {
+        return 301 https://$DOMAIN\$request_uri;
     }
 
-    location /api/ {
+    location / { 
+		    if (-f \$document_root/MAINTENANCE_MODE) { 
+			    return 302 /maintenance.html; 
+        } 
+        try_files \$uri \$uri/ /index.html; 
+    }
+  
+    location = /maintenance.html {
+        root $NGINX_HTML_DIR;
+    }
+
+    # FastAPI 요청
+    location /api/ai/v1 {
+        proxy_pass http://localhost:8000;
+        proxy_set_header Host \$http_host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+
+    # Spring Boot 요청
+    location /api/backend/v1 {
         proxy_pass http://localhost:8080;
         proxy_set_header Host \$http_host;
         proxy_set_header X-Real-IP \$remote_addr;
@@ -248,176 +259,318 @@ server {
 }
 EOF
 
-echo "Nginx 문법 테스트 및 최종 reload"
+echo "✅  Nginx 문법 재확인 및 reload"
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "Nginx 설정 완료: https://$DOMAIN 에서 React + API 서비스 작동 중"
+echo "🎉  완료: https://$DOMAIN 및 https://www.$DOMAIN 에서 서비스 작동 중"
 
 ```
 
 **프론트엔드 배포 스크립트**
 ```bash
 
+
 #!/bin/bash
 
 set -e  # 에러 발생 시 즉시 중단
 
+# 1. 환경 변수 설정 및 셋팅
 DOMAIN="ktbkoco.com"
-APP_DIR="/home/ubuntu/21-iceT-fe"  # React 프로젝트 경로
-BUILD_DIR="$APP_DIR/koco/dist"          # React 빌드 결과물 경로
-NGINX_HTML_DIR="/var/www/html"      # Nginx가 서빙하는 경로
+APP_DIR="/home/ubuntu/21-iceT-fe"
+BUILD_DIR="$APP_DIR/koco/dist"
+NGINX_HTML_DIR="/var/www/html"
 PROJECT_SUBDIR="koco"
+MAINTENANCE_MARKER="$NGINX_HTML_DIR/MAINTENANCE_MODE"
+DATE=$(date +%Y-%m-%d_%H:%M:%S)
+BACKUP_DIR="/home/ubuntu/frontend-backup/$DATE"
+LOG_FILE="/home/ubuntu/Log/front-deploy.log"
 
-echo "React 프로젝트 디렉토리 이동"
-cd $APP_DIR
+{
+  echo "[FRONTEND 0] Git 저장소 클론 시작"
+  git clone -b dev --single-branch "https://github.com/100-hours-a-week/21-iceT-fe.git" "$APP_DIR"
 
-echo "기존 빌드 결과 삭제"
-rm -rf $BUILD_DIR
+  echo "[FRONTEND 0-1] 프로젝트 디렉토리 이동"
+  cd "$APP_DIR/koco"
 
-echo "최신 소스 Pull"
-git pull origin main
+  echo "[FRONTEND 0-2] npm ci 실행"
+  npm ci
 
-echo "프로젝트 디렉토리 이동"
-cd $APP_DIR/$PROJECT_SUBDIR
+  echo "[FRONTEND 0-3] .env 파일 생성"
+  cat <<EOF | sudo tee "$APP_DIR/koco/.env" > /dev/null
+VITE_IS_QA=prod
+VITE_API_BASE_URL=https://ktbkoco.com/
+VITE_REDIRECT_URL=https://ktbkoco.com/oauth/kakao/callback
+EOF
 
-echo "React 앱 빌드"
-npm run build
+  echo "[FRONTEND 0-4] .env 파일 권한 설정"
+  sudo chown ubuntu:ubuntu "$APP_DIR/koco/.env"
+  sudo chmod 644 "$APP_DIR/koco/.env"
+} | sudo tee -a "$LOG_FILE"
 
-echo "Nginx 경로로 빌드 결과 복사"
-sudo rm -rf $NGINX_HTML_DIR/*
-sudo cp -r $BUILD_DIR/* $NGINX_HTML_DIR/
+# 2. Slack 메시지 전송 함수
+send_slack_message() {
+  local message="$1"
+  curl -s -X POST -H 'Content-type: application/json' \
+    --data "{\"text\":\"$message\"}" "$SLACK_WEBHOOK_URL"
+}
 
-echo "Nginx 서버 리로드"
-sudo systemctl reload nginx
+# 3. 수동 배포 진행
+{
+  echo "[FRONTEND 1] 점검 모드 ON"
+  sudo touch $MAINTENANCE_MARKER
+  sudo systemctl reload nginx
 
-echo "배포 완료! React 앱이 http://$DOMAIN 에서 서비스 중"
+  echo "[FRONTEND 2] springboot, fastapi 종료"
+  pkill -f uvicorn || true
+  pkill -f java || true
+
+  echo "[FRONTEND 3] React 프로젝트 디렉토리 이동"
+  cd $APP_DIR
+
+  echo "[FRONTEND 4] 기존 빌드 삭제"
+  rm -rf $BUILD_DIR
+
+  echo "[FRONTEND 5] 프로젝트 하위 디렉토리 이동"
+  cd $APP_DIR/$PROJECT_SUBDIR
+
+  echo "[FRONTEND 6] React 앱 빌드"
+  npm run build
+  if [ $? -ne 0 ]; then
+    echo "[Error] React 빌드 실패"
+    send_slack_message ":x: [FRONTEND 배포] React 빌드 실패. 로그 확인 필요."
+    exit 1
+  fi
+
+  echo "[FRONTEND 7] 백업 디렉토리 생성: $BACKUP_DIR"
+  sudo mkdir -p "$BACKUP_DIR"
+  sudo cp -a "$BUILD_DIR/." "$BACKUP_DIR/"
+  
+  echo "[FRONTEND 8] 빌드 결과물 Nginx로 복사"
+  # 점검 모드와 안내 페이지를 보호하며 삭제
+  sudo find $NGINX_HTML_DIR -type f ! -name 'MAINTENANCE_MODE' ! -name 'maintenance.html' -delete
+  # 빌드 결과 복사
+  sudo cp -a $BUILD_DIR/. $NGINX_HTML_DIR/
+
+  # 클론 폴더 삭제
+  rm -rf "$APP_DIR"
+
+  echo "[Success] React 배포 완료: https://$DOMAIN"
+  send_slack_message ":white_check_mark: [FRONTEND 배포] React 앱 배포 완료! ($DATE)"
+
+} | sudo tee -a "$LOG_FILE"
+exit 0
+                       
 ```
 ---
 
 **백엔드 배포 스크립트**
 ```bash
-# 1. 기본 환경 변수 설정
-REPO_URL="https://github.com/100-hours-a-week/21-iceT-be"    # Git 저장소 URL (배포할 프로젝트)
-APP_DIR="/home/ubuntu/koco-backend"                       # 소스코드를 클론할 디렉터리
-BRANCH="main"                                           # 배포할 Git 브랜치
-PUBLIC_IP=$(curl -s http://169.254.169.254/latest/meta-data/public-ipv4)  # 실행중인 ec2 퍼블릭 아이피
-HEALTH_CHECK_URL="http://${PUBLIC_IP}:8080/health"      # 서버 기동 후 헬스 체크할 엔드포인트
-LOG_FILE="/home/ubuntu/Log/bakckend-deploy.log"                    # 배포 과정을 기록할 로그 파일
-SLACK_WEBHOOK_URL="https://hooks.slack.com/services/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"  # Slack 알림 Webhook URL
 
+#!/bin/bash
 
-# /home/ubuntu/Log/bakckend-deploy.log 만들어주어야 함
-# ./sh 실행권한 필요 
+# ----------------------------------------
+# Koko 백엔드 수동 배포 스크립트 (성공/실패 모두 Slack 알림)
+# ----------------------------------------
 
-# Slack 메시지를 보내는 함수 정의
-function send_slack_message() {
+APP_DIR="/home/ubuntu/21-iceT-be"
+BRANCH="dev"
+LOG_FILE="/home/ubuntu/Log/back-deploy.log"
+DATE=$(date +%Y%m%d_%H%M%S)
+BACKUP_DIR="/home/ubuntu/backend-backup/$DATE"
+STEP_STDOUT_LOG="/tmp/koco_stdout.log"
+STEP_STDERR_LOG="/tmp/koco_stderr.log"
+
+# Slack 메시지 함수
+send_slack_message() {
   local message="$1"
-  curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"$message\"}" $SLACK_WEBHOOK_URL
+  curl -s -X POST -H 'Content-type: application/json' \
+    --data "{\"text\":\"$message\"}" "$SLACK_WEBHOOK_URL"
 }
 
+# 오류 발생 시 정리
+cleanup_on_error() {
+  echo "[Cleanup] 오류 발생 → 디렉토리 삭제: $APP_DIR" | tee -a "$LOG_FILE"
+  rm -rf "$APP_DIR"
+}
+trap cleanup_on_error ERR
 
-# 1. Git 저장소를 클론 (소스코드 가져오기)
-echo "[Step] Git 저장소 클론 시작" | tee -a $LOG_FILE
+# 단계 실행 함수 (성공/실패 모두 Slack 알림)
+run_step_with_slack() {
+  local step_name="$1"
+  local command="$2"
 
-# Git 클론 실행: 표준 출력(stdout)과 표준 에러(stderr)를 모두 로그에 저장
-git clone --branch "$BRANCH" "$REPO_URL" "$APP_DIR" >> "$LOG_FILE" 2>&1
+  echo "[Step] $step_name 시작" | tee -a "$LOG_FILE"
+  bash -c "$command" > "$STEP_STDOUT_LOG" 2> "$STEP_STDERR_LOG"
+  local status=$?
 
-# 실패 시 슬랙 알림 + 로그 저장
-if [ $? -ne 0 ]; then
-  echo "[Error] Git 클론 실패" | tee -a "$LOG_FILE"
-  send_slack_message ":x: [Koko 배포] Git 클론 실패. 상세 로그는 서버의 로그 파일을 확인하세요."
-  exit 1
-fi
+  cat "$STEP_STDOUT_LOG" >> "$LOG_FILE"
+  cat "$STEP_STDERR_LOG" >> "$LOG_FILE"
 
-# 2. 클론한 프로젝트 디렉토리로 이동
-echo "[Step] 디렉토리 이동: $APP_DIR/Koco" | tee -a "$LOG_FILE"
-cd "$APP_DIR/Koco" >>"$LOG_FILE" 2>&1
+  if [ $status -ne 0 ]; then
+    local err_log=$(tail -n 30 "$STEP_STDERR_LOG" | sed 's/"/\\"/g')
+    send_slack_message "❌ *[Koko 배포] $step_name 실패*\n\`\`\`\n$err_log\n\`\`\`"
+    exit 1
+  else
+    send_slack_message "✅ [Koko 배포] $step_name 완료"
+  fi
+  rm -f "$STEP_STDOUT_LOG" "$STEP_STDERR_LOG"
+}
 
-if [ $? -ne 0 ]; then
-  echo "[Error] 디렉토리 이동 실패: $APP_DIR/Koco 경로가 존재하지 않거나 권한이 없습니다." | tee -a "$LOG_FILE"
-  send_slack_message ":x: [Koko 배포] 디렉토리 이동 실패 - $APP_DIR/Koco"
-  exit 1
-fi
+# 1. Git 클론
+run_step_with_slack "Git 클론" \
+  "git clone -b \"$BRANCH\" --single-branch https://github.com/100-hours-a-week/21-iceT-be.git \"$APP_DIR\""
 
-# 3. Spring Boot 프로젝트 빌드 (테스트 코드는 제외)
-echo "[Step] 프로젝트 빌드 시작" | tee -a "$LOG_FILE"
-./gradlew clean build -x test >> "$LOG_FILE" 2>&1
+# 2. application.properties 설정
+echo "[Step] application.properties 생성" | tee -a "$LOG_FILE"
+cat <<EOF > "$APP_DIR/Koco/src/main/resources/application.properties"
+spring.application.name=Koco
+spring.datasource.url=jdbc:mysql://localhost:3306/koco
+spring.datasource.username=username
+spring.datasource.password=password
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.database=mysql
 
-if [ $? -ne 0 ]; then
-  echo "[Error] 빌드 실패" | tee -a "$LOG_FILE"
-  send_slack_message ":x: [Koko 배포] 빌드 실패"
-  exit 1
-fi
 
-# 빌드된 JAR 파일명 추출하여 환경변수에 저장
-JAR_NAME=$(basename "$(ls -t build/libs/*.jar 2>/dev/null | grep -v 'plain' | head -n 1)")
+spring.profiles.active=prod
 
-# 추출 성공 여부 확인
+cloud.aws.credentials.access-key=[]
+cloud.aws.credentials.secret-key=[]
+
+AWS_S3_ACCESS_KEY=[]
+AWS_S3_SECRET_KEY=[]
+AWS_REGION_STATIC=ap-northeast-2
+
+cloud.aws.region.static=ap-northeast-2
+cloud.aws.s3.bucket=[]
+cloud.aws.stack.auto=false
+
+spring.servlet.multipart.enabled=true
+spring.servlet.multipart.max-file-size=5MB
+spring.servlet.multipart.max-request-size=5MB
+
+
+KAKAO_ADMIN_KEY=[]
+KAKAO_CLIENT_ID=[]
+KAKAO_CLIENT_SECRET=[]
+KAKAO_REDIRECT_URI=[]
+
+
+JWT_SECRET=[]
+
+
+EOF
+send_slack_message "✅ [Koko 배포] application.properties 설정 완료"
+
+# 3. 디렉토리 이동
+run_step_with_slack "디렉토리 이동" "cd \"$APP_DIR/Koco\""
+
+# 4. 빌드
+run_step_with_slack "Gradle 빌드" "./gradlew clean build -x test"
+
+# 5. JAR 추출
+JAR_NAME=$(basename "$(ls -t build/libs/*.jar | grep -v 'plain' | head -n 1)")
 if [ -z "$JAR_NAME" ]; then
-  echo "[Error] JAR 파일이 존재하지 않음" | tee -a "$LOG_FILE"
-  send_slack_message ":x: [Koko 배포] JAR 파일 탐색 실패"
+  send_slack_message "❌ [Koko 배포] JAR 파일 추출 실패"
+  exit 1
+fi
+send_slack_message "✅ [Koko 배포] JAR 파일 추출 성공: $JAR_NAME"
+
+# 6. Spring Boot 실행
+echo "[Step] Spring Boot 실행" | tee -a "$LOG_FILE"
+nohup java -jar "build/libs/$JAR_NAME" > "$STEP_STDOUT_LOG" 2> "$STEP_STDERR_LOG" &
+APP_PID=$!
+sleep 5
+
+if ps -p $APP_PID > /dev/null; then
+  send_slack_message "🚀 [Koko 배포] Spring Boot 실행 성공 (PID: $APP_PID)"
+else
+  ERR_LOG=$(tail -n 30 "$STEP_STDERR_LOG" | sed 's/"/\\"/g')
+  send_slack_message "❌ *[Koko 배포] Spring Boot 실행 실패*\n\`\`\`\n$ERR_LOG\n\`\`\`"
   exit 1
 fi
 
-echo "[Info] JAR 파일 이름: $JAR_NAME" | tee -a "$LOG_FILE"
+# 7. JAR 백업
+mkdir -p "$BACKUP_DIR"
+cp "build/libs/$JAR_NAME" "$BACKUP_DIR"
+send_slack_message "📦 [Koko 배포] JAR 백업 완료 → $BACKUP_DIR"
 
-# 4. 빌드 결과물(JAR 파일)을 복사하여 실행 준비
-echo "[Step] 빌드 결과 복사" | tee -a "$LOG_FILE"
-cp build/libs/$JAR_NAME "/home/ubuntu" >> "$LOG_FILE" 2>&1
+# 8. 클론 디렉토리 삭제
+rm -rf "$APP_DIR"
+send_slack_message "🧹 [Koko 배포] 디렉토리 정리 완료"
 
-if [ $? -ne 0 ]; then
-  echo "[Error] JAR 복사 실패" | tee -a "$LOG_FILE"
-  send_slack_message ":x: [Koko 배포] JAR 복사 실패"
-  exit 1
-fi
+# 9. 최종 성공 메시지
+send_slack_message ":white_check_mark: [Koko 배포] 백엔드 전체 배포 완료 ✅"
+echo "[Success] 배포 완료" | tee -a "$LOG_FILE"
+exit 0
 
-# 5. 새 JAR 애플리케이션 실행 (백그라운드로)
-echo "[Step] 새 버전 애플리케이션 실행" | tee -a "$LOG_FILE"
-nohup java -jar "/home/ubuntu/$JAR_NAME" >> "$LOG_FILE" 2>&1
-
-if [ $? -ne 0 ]; then
-  echo "[Error] 애플리케이션 실행 실패" | tee -a "$LOG_FILE"
-  send_slack_message ":x: [Koko 배포] 애플리케이션 실행 실패"
-  exit 1
-fi
-
-
-# 6. 서버가 완전히 기동될 시간을 벌기 위해 대기
-echo "[Step] 애플리케이션 기동 대기 (10초)" | tee -a $LOG_FILE
-sleep 10
-
-# # 9. 헬스 체크 (서버 정상 기동 확인)
-# echo "[Step] 헬스 체크 시작" | tee -a $LOG_FILE
-# HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://${PUBLIC_IP}:8080/actuator/health")
 ```
 ---
 
 **FastAPI 배포 스크립트**
 ```bash
+
 #!/bin/bash
 
-# 오류 발생 시 즉시 종료
 set -e
 
-echo "0. 프로젝트 디렉토리로 이동"
-cd /home/ubuntu/21-iceT-ai
+#변수 정의
+PROJECT_DIR="/home/ubuntu/21-iceT-ai"
+BACKUP_BASE="/home/ubuntu/ai-backup"
+BACKUP_DIR="$BACKUPBASE/$(date +%Y%m%d%H%M%S)"
+LOG_FILE="$HOME/Log/ai-deploy.log"
+GIT_REPO="https://github.com/100-hours-a-week/21-iceT-ai.git"
+ENV_FILE="/home/ubuntu/.env"
+REQUIREMENTS_FILE="$PROJECT_DIR/src/requirements.txt"
+VENV_ACTIVATE="$HOME/venv/bin/activate"
 
-echo "1. 최신 코드 가져오기 (git pull)"
-git pull
+#로그 디렉토리 생성 및 로그 리다이렉션 설정
+#mkdir -p "$(dirname "$LOG_FILE")"
+exec > >(tee -a "$LOG_FILE") 2>&1
 
-echo "2. 가상환경 활성화"
-source venv/bin/activate
+echo "=== AI 서버 배포 시작 ==="
 
-echo "3. 패키지 설치"
-if [ -f "requirements.txt" ]; then
-    pip install -r requirements.txt
-else
-    echo "requirements.txt 파일이 없습니다."
+#기존 프로젝트 백업
+if [ -d "$PROJECT_DIR" ]; then
+    mkdir -p "$BACKUP_BASE"
+    cp -r "$PROJECT_DIR" "$BACKUP_DIR"
+    echo "📦  기존 프로젝트 백업 완료: $BACKUP_DIR"
+    rm -rf "$PROJECT_DIR"
 fi
 
-echo "4. 서버 실행 (uvicorn)"
-nohup uvicorn main:app --host 0.0.0.0 --port 8000 > server.log 2>&1 &
+#Git clone
+git clone "$GIT_REPO" "$PROJECT_DIR"
+echo "📥  Git clone 완료"
+
+#.env 복사
+if [ -f "$ENV_FILE" ]; then
+    cp "$ENV_FILE" "$PROJECT_DIR/.env"
+    echo "🔐  .env 복사 완료"
+else
+    echo "⚠️  /home/ubuntu/.env 파일이 존재하지 않습니다."
+fi
+
+#가상환경 활성화
+if [ -f "$VENV_ACTIVATE" ]; then
+    source "$VENV_ACTIVATE"
+    echo "✅  가상환경 활성화됨"
+else
+    echo "❌  가상환경이 존재하지 않습니다: $VENV_ACTIVATE"
+    exit 1
+fi
+
+#패키지 설치
+if [ -f "$REQUIREMENTS_FILE" ]; then
+    pip install -r "$REQUIREMENTS_FILE"
+    echo "📦  requirements.txt 설치 완료"
+else
+    echo "⚠️  requirements.txt 파일이 없습니다: $REQUIREMENTS_FILE"
+fi
+
+echo "✅  배포 완료: 로그는 $LOG_FILE 참조"
+                                                                                                                                                    58,1          Bot
 ```
 
 
