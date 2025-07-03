@@ -10,6 +10,7 @@
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Kubeadm">5. Kubeadm</a><h3>
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Kubernetes">6. Kubernetes</a><h3>
 
+<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-%EB%8F%84%EC%9E%85-%EA%B7%BC%EA%B1%B0">6. Kubernetes</a><h3>
 
 <hr>
 <h2>📍 1. BigBang (인프라 설계 및 환경 구축)</h2>
