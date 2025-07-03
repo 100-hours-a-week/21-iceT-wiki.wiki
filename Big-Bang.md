@@ -13,7 +13,7 @@
 | 클라우드     | AWS |
 | VPC          | 기본 VPC |
 | 인스턴스     | EC2 t3.medium (Ubuntu 22.04) |
-| 프론트엔드   | React + Nginx |
+| 프론트엔드   | React (19.0.0) + Nginx (1.18.0) |
 | 백엔드       | Spring Boot (Java 21) |
 | AI 서버      | FastAPI (0.115.12)|
 | DB           | MySQL (로컬 설치, 8.0.42) |
