@@ -4,8 +4,7 @@
 서비스는 AWS 단일 EC2 인스턴스에 통합 배포되며 아키텍처는 다음과 같습니다.
 
 <img width="860" height="590" alt="image" src="https://github.com/user-attachments/assets/1f1d65b8-3474-4241-9242-407bb0eb7d0e" />
-<img width="564" alt="image" src="https://github.com/user-attachments/assets/d8a22f94-a3b5-435e-bc5b-be7add834c08" />
-
+<img width="682" alt="image" src="https://github.com/user-attachments/assets/e0e24ed1-151d-4105-9302-ca0b6abf22ef" />
 
 ### 주요 기술 요소 명세
 
