@@ -15,9 +15,9 @@
 | 인스턴스     | EC2 t3.medium (Ubuntu 22.04) |
 | 프론트엔드   | React + Nginx |
 | 백엔드       | Spring Boot (Java 21) |
-| AI 서버      | FastAPI |
-| DB           | MySQL (로컬 설치) |
-| 배포 방식    | EC2 인스턴스 접속 -> `git pull`로 코드 받아오기 → .sh 배포 스크립트 실행 |
+| AI 서버      | FastAPI (0.115.12)|
+| DB           | MySQL (로컬 설치, 8.0.42) |
+| 배포 방식    | EC2 인스턴스 접속 -> `git clone`으로 코드 받아오기 → .sh 배포 스크립트 실행 |
 | 배포 도구    | ssh, git |
 | 프로세스 관리 | systemd |
 | 빌드 도구    | npm, Gradle, pip |
