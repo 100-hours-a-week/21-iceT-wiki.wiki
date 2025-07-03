@@ -15,7 +15,6 @@
 | 인스턴스     | EC2 t3.medium (Ubuntu 22.04) |
 | 프론트엔드   | React (19.0.0) + Nginx (1.18.0) |
 | 백엔드       | Spring Boot (Java 21) |
-| AI 서버      | FastAPI (0.115.12)|
 | DB           | MySQL (로컬 설치, 8.0.42) |
 | 배포 방식    | EC2 인스턴스 접속 -> `git clone`으로 코드 받아오기 → .sh 배포 스크립트 실행 |
 | 배포 도구    | ssh, git |
@@ -41,29 +40,28 @@
 
 
 **2단계: 프론트엔드 배포**  
-- ec2 접속 -> `git pull origin main`으로 코드 최신화 -> build -> Nginx로 서빙
+- ec2 접속 -> `git clone`으로 코드 최신화 -> build -> Nginx로 서빙
 
 **3단계: 백엔드 배포**  
-- ec2 접속 → `git pull origin main`으로 코드 최신화 → build -> 실행
+- ec2 접속 → `git clone`으로 코드 최신화 → build -> 실행
 
 **4단계: AI 서버 배포**  
-- ec2 접속 → `git pull origin main`으로 코드 최신화 -> 실행
+- ec2 접속 → `git clone`으로 코드 최신화 -> 실행
 
 **5단계: 배포 후 점검**
 
 | 점검 항목         | 담당자 | 점검 방법                           |
 |------------------|--------|------------------------------------|
 | 프론트엔드 작동 확인 |sophie| 브라우저에서 주요 페이지 직접 확인 (새로고침 포함) |
-| 백엔드 작동 확인     |evan| `curl`, `Postman`으로 주요 API 호출 테스트 |
-| AI 응답 확인        |noah| API 호출로 모델 응답 확인 (문제 해설 제공) |
-| 로그 확인           | 전체   | `tail -f`, `journalctl -u 서비스명` 으로 오류 여부 확인 |
+| 백엔드 작동 확인     |evan, noah| `Postman`으로 주요 API 호출 테스트 |
+| 로그 확인           | 전체   | `tail -f`으로 오류 여부 확인 |
 | 롤백 여부 확인      | 전체   | 백업본 복구 여부, 롤백 스크립트 정상 작동 확인 |
 
 
 
 ### 2. 배포 일정
 
-- **배포 시점:** 개발 주간(sprint 3, 5, 7, 9)에는 금요일, 운영 주간(sprint 4, 6, 8)에는 수요일  
+- **배포 시점:** 개발 주간(sprint 3, 5)에는 금요일, 운영 주간(sprint 4)에는 수요일  
 - **배포 주체:** 각 파트별 담당자가 역할별로 순차적으로 수행  
 - **배포 방식:** AWS 단일 인스턴스 내 수작업 배포  
 
@@ -74,18 +72,16 @@
 | 파트       | 담당자 | 주요 역할 |
 |------------|--------|------------------------------------------------------------------|
 | 프론트엔드 | sophie   | 프론트엔드 배포 스크립트 작성,  Nginx 설정, 프론트엔드 배포 |
-| 백엔드     | evan | 백엔드 배포 스크립트 작성, 의존성 설치, 서버 실행 및 배포 확인 |
-| AI         | noah   | AI 배포 스크립트 작성, 모델 및 API 서버 배포 |
-
+| 백엔드     | evan, noah | 백엔드 배포 스크립트 작성, 의존성 설치, 서버 실행 및 배포 확인 |
 
 
 ### 4. 예상 소요 시간 및 다운타임
 
 | 작업 항목     | 소요 시간 | 다운타임 | 비고 |
 |---------------|-----------|-----------|------|
-| 프론트 배포    | 약 1분     | 있음(최대 30초) | 정적 파일 단순 복사 |
-| 백엔드 배포    | 약 2~3분     | 있음 (최대 30초) | 프로세스 종료 후 백업 폴더의 jar 실행 및 헬스체크 포함 |
-| AI 서버 배포   | 약 30초     | 있음 (최대 1분)  | gunicorn 재시작 |
+| 프론트 배포    | 5.4초     | 있음(1초 미만) | 정적 파일 단순 복사 |
+| 백엔드 배포    | 38초     | 있음 (최대 30초) | 프로세스 종료 후 백업 폴더의 jar 실행 및 헬스체크 포함 |
+
 
 ### 5. 수동 롤백 전략
 
@@ -97,16 +93,15 @@
 항목 | 설명
 -- | --
 버전 백업 | `20250512_143045`처럼 디렉토리명을 시간으로 하여 백업 디렉토리 유지
-배포 전 백업 | 배포 후 /home/ubuntu/21-iceT-fe/koco/dist, JAR, AI 소스 등 전체 백업
-롤백 스크립트 | 프론트/백엔드/AI 각각 수동 복원 가능한 명령어 준비
-점검용 HTML | 긴급 공지 띄울 수 있는 점검 페이지 HTML 준비
+배포 전 백업 | 배포 후 /home/ubuntu/21-iceT-fe/koco/dist, JAR 전체 백업
+롤백 스크립트 | 프론트/백엔드 각각 수동 복원 가능한 명령어 준비
+점검용 HTML | 긴급 공지 띄울 수 있는 점검 페이지 maintenance.html 준비
 
 ### 디렉토리 구조
 
 ```bash
 /home/ubuntu/frontend-backup/ # 신규 정적 파일 (Frontend)
 /home/ubuntu/backend-backup/  # 이전 백엔드 JAR
-/home/ubuntu/ai-backup/       # 이전 AI 서버 코드
 
 ```
 
@@ -161,15 +156,15 @@ EMAIL="kimmin4051@naver.com"  # 인증서 발급 이메일 (필수)
 NGINX_HTML_DIR="/var/www/html"
 MYAPP_CONF="/etc/nginx/sites-available/koco-app.conf"
 
-echo "✅  Nginx 자동 시작 설정 및 시작"
+echo "Nginx 자동 시작 설정 및 시작"
 sudo systemctl enable nginx
 sudo systemctl start nginx
 
-echo "✅  Nginx 가상서버 디렉토리 생성"
+echo "Nginx 가상서버 디렉토리 생성"
 sudo mkdir -p /etc/nginx/sites-available
 sudo mkdir -p /etc/nginx/sites-enabled
 
-echo "✅  초기 HTTP 설정 (Certbot용) 작성"
+echo "초기 HTTP 설정 (Certbot용) 작성"
 sudo tee "$MYAPP_CONF" > /dev/null <<EOF
 server {
     listen 80;
@@ -183,19 +178,19 @@ server {
 }
 EOF
 
-echo "✅  심볼릭 링크 생성"
+echo "심볼릭 링크 생성"
 sudo ln -sf "$MYAPP_CONF" /etc/nginx/sites-enabled/koco-app.conf
 
-echo "✅  Nginx 문법 테스트 및 reload"
+echo "Nginx 문법 테스트 및 reload"
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "✅  Certbot 설치 및 HTTPS 인증서 발급"
+echo "Certbot 설치 및 HTTPS 인증서 발급"
 sudo apt update
 sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx --redirect -d $DOMAIN -d www.$DOMAIN --non-interactive --agree-tos -m $EMAIL
 
-echo "✅  HTTPS 리디렉션 및 API 프록시 포함 설정 덮어쓰기"
+echo "HTTPS 리디렉션 및 API 프록시 포함 설정 덮어쓰기"
 sudo tee "$MYAPP_CONF" > /dev/null <<EOF
 server {
     listen 80;
@@ -252,11 +247,11 @@ server {
 }
 EOF
 
-echo "✅  Nginx 문법 재확인 및 reload"
+echo "Nginx 문법 재확인 및 reload"
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "🎉  완료: https://$DOMAIN 및 https://www.$DOMAIN 에서 서비스 작동 중"
+echo "완료: https://$DOMAIN 및 https://www.$DOMAIN 에서 서비스 작동 중"
 
 ```
 
@@ -402,10 +397,10 @@ run_step_with_slack() {
 
   if [ $status -ne 0 ]; then
     local err_log=$(tail -n 30 "$STEP_STDERR_LOG" | sed 's/"/\\"/g')
-    send_slack_message "❌ *[Koko 배포] $step_name 실패*\n\`\`\`\n$err_log\n\`\`\`"
+    send_slack_message "*[Koko 배포] $step_name 실패*\n\`\`\`\n$err_log\n\`\`\`"
     exit 1
   else
-    send_slack_message "✅ [Koko 배포] $step_name 완료"
+    send_slack_message "[Koko 배포] $step_name 완료"
   fi
   rm -f "$STEP_STDOUT_LOG" "$STEP_STDERR_LOG"
 }
@@ -455,7 +450,7 @@ JWT_SECRET=[]
 
 
 EOF
-send_slack_message "✅ [Koko 배포] application.properties 설정 완료"
+send_slack_message "[Koko 배포] application.properties 설정 완료"
 
 # 3. 디렉토리 이동
 run_step_with_slack "디렉토리 이동" "cd \"$APP_DIR/Koco\""
@@ -466,10 +461,10 @@ run_step_with_slack "Gradle 빌드" "./gradlew clean build -x test"
 # 5. JAR 추출
 JAR_NAME=$(basename "$(ls -t build/libs/*.jar | grep -v 'plain' | head -n 1)")
 if [ -z "$JAR_NAME" ]; then
-  send_slack_message "❌ [Koko 배포] JAR 파일 추출 실패"
+  send_slack_message "[Koko 배포] JAR 파일 추출 실패"
   exit 1
 fi
-send_slack_message "✅ [Koko 배포] JAR 파일 추출 성공: $JAR_NAME"
+send_slack_message "[Koko 배포] JAR 파일 추출 성공: $JAR_NAME"
 
 # 6. Spring Boot 실행
 echo "[Step] Spring Boot 실행" | tee -a "$LOG_FILE"
@@ -478,95 +473,29 @@ APP_PID=$!
 sleep 5
 
 if ps -p $APP_PID > /dev/null; then
-  send_slack_message "🚀 [Koko 배포] Spring Boot 실행 성공 (PID: $APP_PID)"
+  send_slack_message "[Koko 배포] Spring Boot 실행 성공 (PID: $APP_PID)"
 else
   ERR_LOG=$(tail -n 30 "$STEP_STDERR_LOG" | sed 's/"/\\"/g')
-  send_slack_message "❌ *[Koko 배포] Spring Boot 실행 실패*\n\`\`\`\n$ERR_LOG\n\`\`\`"
+  send_slack_message "*[Koko 배포] Spring Boot 실행 실패*\n\`\`\`\n$ERR_LOG\n\`\`\`"
   exit 1
 fi
 
 # 7. JAR 백업
 mkdir -p "$BACKUP_DIR"
 cp "build/libs/$JAR_NAME" "$BACKUP_DIR"
-send_slack_message "📦 [Koko 배포] JAR 백업 완료 → $BACKUP_DIR"
+send_slack_message "[Koko 배포] JAR 백업 완료 → $BACKUP_DIR"
 
 # 8. 클론 디렉토리 삭제
 rm -rf "$APP_DIR"
-send_slack_message "🧹 [Koko 배포] 디렉토리 정리 완료"
+send_slack_message "[Koko 배포] 디렉토리 정리 완료"
 
 # 9. 최종 성공 메시지
-send_slack_message ":white_check_mark: [Koko 배포] 백엔드 전체 배포 완료 ✅"
+send_slack_message ":white_check_mark: [Koko 배포] 백엔드 전체 배포 완료"
 echo "[Success] 배포 완료" | tee -a "$LOG_FILE"
 exit 0
 
 ```
 ---
-
-**FastAPI 배포 스크립트**
-```bash
-
-#!/bin/bash
-
-set -e
-
-#변수 정의
-PROJECT_DIR="/home/ubuntu/21-iceT-ai"
-BACKUP_BASE="/home/ubuntu/ai-backup"
-BACKUP_DIR="$BACKUPBASE/$(date +%Y%m%d%H%M%S)"
-LOG_FILE="$HOME/Log/ai-deploy.log"
-GIT_REPO="https://github.com/100-hours-a-week/21-iceT-ai.git"
-ENV_FILE="/home/ubuntu/.env"
-REQUIREMENTS_FILE="$PROJECT_DIR/src/requirements.txt"
-VENV_ACTIVATE="$HOME/venv/bin/activate"
-
-#로그 디렉토리 생성 및 로그 리다이렉션 설정
-#mkdir -p "$(dirname "$LOG_FILE")"
-exec > >(tee -a "$LOG_FILE") 2>&1
-
-echo "=== AI 서버 배포 시작 ==="
-
-#기존 프로젝트 백업
-if [ -d "$PROJECT_DIR" ]; then
-    mkdir -p "$BACKUP_BASE"
-    cp -r "$PROJECT_DIR" "$BACKUP_DIR"
-    echo "📦  기존 프로젝트 백업 완료: $BACKUP_DIR"
-    rm -rf "$PROJECT_DIR"
-fi
-
-#Git clone
-git clone "$GIT_REPO" "$PROJECT_DIR"
-echo "📥  Git clone 완료"
-
-#.env 복사
-if [ -f "$ENV_FILE" ]; then
-    cp "$ENV_FILE" "$PROJECT_DIR/.env"
-    echo "🔐  .env 복사 완료"
-else
-    echo "⚠️  /home/ubuntu/.env 파일이 존재하지 않습니다."
-fi
-
-#가상환경 활성화
-if [ -f "$VENV_ACTIVATE" ]; then
-    source "$VENV_ACTIVATE"
-    echo "✅  가상환경 활성화됨"
-else
-    echo "❌  가상환경이 존재하지 않습니다: $VENV_ACTIVATE"
-    exit 1
-fi
-
-#패키지 설치
-if [ -f "$REQUIREMENTS_FILE" ]; then
-    pip install -r "$REQUIREMENTS_FILE"
-    echo "📦  requirements.txt 설치 완료"
-else
-    echo "⚠️  requirements.txt 파일이 없습니다: $REQUIREMENTS_FILE"
-fi
-
-echo "✅  배포 완료: 로그는 $LOG_FILE 참조"
-                                                                                                                                                    58,1          Bot
-```
-
-
 
 <br>
 
