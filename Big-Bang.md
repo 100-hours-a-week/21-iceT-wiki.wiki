@@ -529,10 +529,6 @@ exit 0
 | 5    | DB 복구 테스트                  | [ ]  | 전체   | 백업 → 별도 인스턴스에 복구 → 무결성 확인                          |
 | 5    | 애플리케이션 복구 테스트        | [ ]  | 전체       | git pull + .env로 신규 서버에 재배포 및 정상 동작 확인             |
 | 5    | 모니터링 복구 테스트            | [ ]  | 전체   | Prometheus, Grafana 재설치 후 설정 복원 및 정상 시각화 확인        |
-| 6    | Prometheus 설치                 | [ ]  | 전체   | 서버 및 애플리케이션 메트릭 수집, `node_exporter` 포함               |
-| 6    | Grafana 설치                    | [ ]  | 전체   | Prometheus 연동, 시스템 리소스 및 API 응답 시간 대시보드 구성       |
-| 6    | Loki + Fluent Bit 설치          | [ ]  | 전체   | Fluent Bit으로 로그 수집 → Loki에 저장 → Grafana에서 조회 가능     |
-| 6    | AlertManager 설치 및 설정       | [ ]  | 전체   | CPU 90% 초과 등 임계치 알림 설정, Slack 연동                         |
 
 <hr>
 
