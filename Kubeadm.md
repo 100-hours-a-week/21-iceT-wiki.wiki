@@ -13,6 +13,9 @@
 <img width="696" alt="image" src="https://github.com/user-attachments/assets/e7846e99-ae63-4ca8-a44e-ab42a1e8aa6e" />
 <img width="256" alt="image" src="https://github.com/user-attachments/assets/3c1c2d9b-b972-4ff4-b0f7-e56512a5f941" />
 
+![image](https://github.com/user-attachments/assets/4af4bf24-3d51-4652-8667-944f6229b328)
+
+
 ## **Kubeadm 도입 필요성 평가**
 
 ### **1. 현재 서비스 구조 및 한계**
