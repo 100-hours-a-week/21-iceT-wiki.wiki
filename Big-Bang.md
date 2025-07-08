@@ -95,15 +95,14 @@
 항목 | 설명
 -- | --
 버전 백업 | `20250512_143045`처럼 디렉토리명을 시간으로 하여 백업 디렉토리 유지
-배포 전 백업 | 배포 후 /home/ubuntu/21-iceT-fe/koco/dist, JAR 전체 백업
 롤백 스크립트 | 프론트/백엔드 각각 수동 복원 가능한 명령어 준비
 점검용 HTML | 긴급 공지 띄울 수 있는 점검 페이지 maintenance.html 준비
 
 ### 디렉토리 구조
 
 ```bash
-/home/ubuntu/frontend-backup/ # 신규 정적 파일 (Frontend)
-/home/ubuntu/backend-backup/  # 이전 백엔드 JAR
+/home/ubuntu/frontend-backup/ # 신규 정적 파일
+/home/ubuntu/backend-backup/  # 신규 백엔드 JAR
 
 ```
 
@@ -149,24 +148,23 @@ location / {
 
 **Nginx 환경 설정 스크립트**
 ```bash
-
 #!/bin/bash
 
-set -e  # 에러 발생 시 
+set -e  # 에러 발생 시 즉시 중단
 DOMAIN="ktbkoco.com"
 EMAIL="kimmin4051@naver.com"  # 인증서 발급 이메일 (필수)
 NGINX_HTML_DIR="/var/www/html"
 MYAPP_CONF="/etc/nginx/sites-available/koco-app.conf"
 
-echo "Nginx 자동 시작 설정 및 시작"
+echo "✅  Nginx 자동 시작 설정 및 시작"
 sudo systemctl enable nginx
 sudo systemctl start nginx
 
-echo "Nginx 가상서버 디렉토리 생성"
+echo "✅  Nginx 가상서버 디렉토리 생성"
 sudo mkdir -p /etc/nginx/sites-available
 sudo mkdir -p /etc/nginx/sites-enabled
 
-echo "초기 HTTP 설정 (Certbot용) 작성"
+echo "✅  초기 HTTP 설정 (Certbot용) 작성"
 sudo tee "$MYAPP_CONF" > /dev/null <<EOF
 server {
     listen 80;
@@ -180,19 +178,19 @@ server {
 }
 EOF
 
-echo "심볼릭 링크 생성"
+echo "✅  심볼릭 링크 생성"
 sudo ln -sf "$MYAPP_CONF" /etc/nginx/sites-enabled/koco-app.conf
 
-echo "Nginx 문법 테스트 및 reload"
+echo "✅  Nginx 문법 테스트 및 reload"
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "Certbot 설치 및 HTTPS 인증서 발급"
+echo "✅  Certbot 설치 및 HTTPS 인증서 발급"
 sudo apt update
 sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx --redirect -d $DOMAIN -d www.$DOMAIN --non-interactive --agree-tos -m $EMAIL
 
-echo "HTTPS 리디렉션 및 API 프록시 포함 설정 덮어쓰기"
+echo "✅  HTTPS 리디렉션 및 API 프록시 포함 설정 덮어쓰기"
 sudo tee "$MYAPP_CONF" > /dev/null <<EOF
 server {
     listen 80;
@@ -249,18 +247,15 @@ server {
 }
 EOF
 
-echo "Nginx 문법 재확인 및 reload"
+echo "✅  Nginx 문법 재확인 및 reload"
 sudo nginx -t
 sudo systemctl reload nginx
 
-echo "완료: https://$DOMAIN 및 https://www.$DOMAIN 에서 서비스 작동 중"
-
+echo "🎉  완료: https://$DOMAIN 및 https://www.$DOMAIN 에서 서비스 작동 중"
 ```
 
 **프론트엔드 배포 스크립트**
 ```bash
-
-
 #!/bin/bash
 
 set -e  # 에러 발생 시 즉시 중단
@@ -275,6 +270,7 @@ MAINTENANCE_MARKER="$NGINX_HTML_DIR/MAINTENANCE_MODE"
 DATE=$(date +%Y-%m-%d_%H:%M:%S)
 BACKUP_DIR="/home/ubuntu/frontend-backup/$DATE"
 LOG_FILE="/home/ubuntu/Log/front-deploy.log"
+SLACK_WEBHOOK_URL="..."
 
 {
   echo "[FRONTEND 0] Git 저장소 클론 시작"
@@ -288,9 +284,9 @@ LOG_FILE="/home/ubuntu/Log/front-deploy.log"
 
   echo "[FRONTEND 0-3] .env 파일 생성"
   cat <<EOF | sudo tee "$APP_DIR/koco/.env" > /dev/null
-VITE_IS_QA=prod
 VITE_API_BASE_URL=https://ktbkoco.com/
 VITE_REDIRECT_URL=https://ktbkoco.com/oauth/kakao/callback
+VITE_KAKAO_CLIENT_ID=...
 EOF
 
   echo "[FRONTEND 0-4] .env 파일 권한 설정"
@@ -339,6 +335,7 @@ send_slack_message() {
   echo "[FRONTEND 8] 빌드 결과물 Nginx로 복사"
   # 점검 모드와 안내 페이지를 보호하며 삭제
   sudo find $NGINX_HTML_DIR -type f ! -name 'MAINTENANCE_MODE' ! -name 'maintenance.html' -delete
+  
   # 빌드 결과 복사
   sudo cp -a $BUILD_DIR/. $NGINX_HTML_DIR/
 
@@ -356,16 +353,13 @@ exit 0
 
 **백엔드 배포 스크립트**
 ```bash
-
 #!/bin/bash
-
-# ----------------------------------------
-# Koko 백엔드 수동 배포 스크립트 (성공/실패 모두 Slack 알림)
-# ----------------------------------------
 
 APP_DIR="/home/ubuntu/21-iceT-be"
 BRANCH="dev"
 LOG_FILE="/home/ubuntu/Log/back-deploy.log"
+SLACK_WEBHOOK_URL="..."
+DATE=$(date +%Y%m%d_%H%M%S)
 DATE=$(date +%Y%m%d_%H%M%S)
 BACKUP_DIR="/home/ubuntu/backend-backup/$DATE"
 STEP_STDOUT_LOG="/tmp/koco_stdout.log"
@@ -385,7 +379,7 @@ cleanup_on_error() {
 }
 trap cleanup_on_error ERR
 
-# 단계 실행 함수 (성공/실패 모두 Slack 알림)
+# 실행 함수 (성공/실패 모두 Slack 알림)
 run_step_with_slack() {
   local step_name="$1"
   local command="$2"
@@ -497,6 +491,65 @@ echo "[Success] 배포 완료" | tee -a "$LOG_FILE"
 exit 0
 
 ```
+
+**ai 배포 스크립트**
+```bash
+
+#!/bin/bash
+
+set -e
+
+#변수 정의
+PROJECT_DIR="/home/ubuntu/21-iceT-ai"
+BACKUP_BASE="/home/ubuntu/ai-backup"
+BACKUP_DIR="$BACKUPBASE/$(date +%Y%m%d%H%M%S)"
+GIT_REPO="https://github.com/100-hours-a-week/21-iceT-ai.git"
+ENV_FILE="/home/ubuntu/.env"
+REQUIREMENTS_FILE="$PROJECT_DIR/src/requirements.txt"
+VENV_ACTIVATE="$HOME/venv/bin/activate"
+
+echo "=== AI 서버 배포 시작 ==="
+
+#기존 프로젝트 백업
+if [ -d "$PROJECT_DIR" ]; then
+    mkdir -p "$BACKUP_BASE"
+    cp -r "$PROJECT_DIR" "$BACKUP_DIR"
+    echo "📦  기존 프로젝트 백업 완료: $BACKUP_DIR"
+    rm -rf "$PROJECT_DIR"
+fi
+
+#Git clone
+git clone "$GIT_REPO" "$PROJECT_DIR"
+echo "📥  Git clone 완료"
+
+#.env 복사
+if [ -f "$ENV_FILE" ]; then
+    cp "$ENV_FILE" "$PROJECT_DIR/.env"
+    echo "🔐  .env 복사 완료"
+else
+    echo "⚠️  /home/ubuntu/.env 파일이 존재하지 않습니다."
+fi
+
+#가상환경 활성화
+if [ -f "$VENV_ACTIVATE" ]; then
+    source "$VENV_ACTIVATE"
+    echo "✅  가상환경 활성화됨"
+else
+    echo "❌  가상환경이 존재하지 않습니다: $VENV_ACTIVATE"
+    exit 1
+fi
+
+#패키지 설치
+if [ -f "$REQUIREMENTS_FILE" ]; then
+    pip install -r "$REQUIREMENTS_FILE"
+    echo "📦  requirements.txt 설치 완료"
+else
+    echo "⚠️ requirements.txt 파일이 없습니다: $REQUIREMENTS_FILE"
+fi
+
+echo "✅ 배포 완료"
+```
+
 ---
 
 <br>
@@ -505,11 +558,11 @@ exit 0
 
 | 단계 | 항목                    | 완료 | 담당자 | 비고                |
 |------|-------------------------|------|--------|---------------------|
-| 1    | 서버 인프라 준비           | [ ]  | 전체   | AWS EC2(풀스택), 온프레미스 DB 서버 준비 및 네트워크 연결 확인         |
+| 1    | 서버 인프라 준비           | [ ]  | 전체   | AWS EC2, 온프레미스 DB 실행 상태 확인         |
 | 1    | 서버 OS 업데이트 | [ ]  | 전체   | - `sudo apt update && sudo apt upgrade -y`<br>- 보안 패치 및 시스템 최신화   |
 | 1    | 필수 패키지 설치     | [ ]  | 전체 | Git, Node.js, Nginx, Python 등 서비스 구성에 필요한 기본 패키지 설치         |
-| 2    | Route 53 도메인 구입 및 관리   | [ ]  | noah | 도메인 등록 시 Hosted Zone 자동 생성                                |
-| 2    | A 레코드 등록 (도메인 → IP 매핑) | [ ]  | noah | 타입: A / 값: EC2 퍼블릭 IP                                          |
+| 2    | Route 53 도메인 구입 및 관리   | [ ]  | sophie | 도메인 등록 시 Hosted Zone 자동 생성                                |
+| 2    | A 레코드 등록 (도메인 → IP 매핑) | [ ]  | sophie | 타입: A / 값: EC2 퍼블릭 IP                                          |
 | 2    | Nginx 설치 및 리버스 프록시 설정 | [ ]  | sophie | `/etc/nginx/sites-available/default` 수정하여 리버스 프록시 설정     |
 | 2    | Certbot 설치                   | [ ]  | sophie | `sudo apt install certbot python3-certbot-nginx -y`                 |
 | 2    | SSL 인증서 발급                | [ ]  | sophie | `sudo certbot --nginx -d ktbkoco.com -d www.ktbkoco.com`                  |
@@ -530,7 +583,6 @@ exit 0
 | 5    | DB 백업 스크립트 작성           | [ ]  | 전체   | `mysqldump` 기반 자동 백업 스크립트 작성                            |
 | 5    | DB 복구 테스트                  | [ ]  | 전체   | 백업 → 별도 인스턴스에 복구 → 무결성 확인                          |
 | 5    | 애플리케이션 복구 테스트        | [ ]  | 전체       | git pull + .env로 신규 서버에 재배포 및 정상 동작 확인             |
-| 5    | 모니터링 복구 테스트            | [ ]  | 전체   | Prometheus, Grafana 재설치 후 설정 복원 및 정상 시각화 확인        |
 
 <hr>
 
