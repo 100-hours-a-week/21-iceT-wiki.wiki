@@ -1,6 +1,6 @@
 ### **1. 개요**
 
-**Koco 프로젝트**는 개발 및 배포 과정에서 발생할 수 있는 **휴먼 에러**, **속도 저하**, **협업 비효율성** 문제를 해결하고자 **CI(지속적 통합) 파이프라인**을 구축했습니다.
+**Koco**는 개발 및 배포 과정에서 발생할 수 있는 **휴먼 에러**, **속도 저하**, **협업 비효율성** 문제를 해결하고자 **CI(지속적 통합) 파이프라인**을 구축했습니다.
 
 이 문서는 CI를 도입한 배경, 도구 선택 이유, 구성 방식, 실사용 방법까지 정리합니다.
 
@@ -14,21 +14,18 @@
 **(1) 휴먼 에러 감소**
 
 - 수작업 실수로 인한 서비스 장애 위험 존재
-- CI 도입 이전: 배포 10회 중 3회(30%) 오류 발생
 - 자동화된 테스트 및 빌드를 슬랙 알림을 통해 휴먼 에러를 직접 확인 할 수 있도록 함
 
 **(2) 속도 개선**
 
-- 기존: (프론트, 백엔드, ai) 로컬 빌드 → 테스트 → 배포 준비까지 약 30분 이상 소요
-- 반복 수정 시 1시간 이상 낭비
+- 기존: (프론트, 백엔드, ai) 로컬 빌드 → 테스트 → 배포 준비까지 약 10분 이상 소요
 - CI 도입 이후: 테스트 및 빌드 5~10분 이내 완료
-- 평균 작업 시간 70% 감소, 개발 생산성 향상
+- 평균 작업 시간 50% 감소, 개발 생산성 향상
 
 **(3) 반복 작업 자동화**
 
-- 기존: Git pull 이후 수동 빌드 및 테스트 반복
+- 기존: Git Clone 이후 수동 빌드 및 테스트 반복
 - CI 적용 이후: 코드 Push만으로 자동 빌드 및 테스트 수행
-- 주 10회 이상 반복되던 수동 작업 완전 제거
 
 **(4) 안전성 및 효율성 확보**
 
@@ -38,8 +35,6 @@
 **(5) 협업 향상**
 
 - PR 생성 시 일관된 테스트 및 품질 검증 자동화
-- PR당 리뷰 시간 20분 이상 단축
-- 테스트 실패율 40% → 5% 이하로 개선
 
 따라서, 이러한 문제들을 해결하고자 저희는 CI(지속적 통합)를 도입하였습니다.
 
@@ -101,94 +96,142 @@
 | **테스트 커버리지 측정** | 테스트 범위 확인 | 전체 코드 중 테스트가 적용된 비율 측정. 80% 이상 권장 | `coverage`, <br>`pytest-cov`, <br>`jacoco` |
 | **결과 확인 및 알림** | 실시간 피드백 제공 | Slack으로 알림 전송. 실패 시 빠른 대응 가능 |  Slack Webhook |
 
-**(3) `.github/workflows/ci.yml` 주요 구조**
+**(3) 프론트엔드 `.github/workflows/frontend-deploy-s3.yml` 에서의 ci 주요 구조**
 
 ```yaml
-name: CI Pipeline
+name: Deploy Frontend React s3 static hosting
 
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
+  workflow_dispatch:  
 
 jobs:
-  build-and-test:
+  build-deploy-frontend:
     runs-on: ubuntu-latest
 
     steps:
-    # 1. 저장소 Checkout
-    - name: Checkout repository
-      uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v2
 
-    # 2. Node.js (Frontend)
-    - name: Set up Node.js
-      uses: actions/setup-node@v3
-      with:
-        node-version: '20'
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '20.19.1'
 
-    - name: Install frontend deps
-      run: |
-        cd frontend
-        npm ci
+      - name: Install dependencies
+        run: npm ci
 
-    - name: Lint frontend
-      run: |
-        cd frontend
-        npm run lint
+      - name: Generate .env file for Vite (based on branch)
+        run: |
+          echo "[FRONTEND] Generating .env file for branch: ${{ github.ref_name }}"
+          
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            echo "VITE_API_BASE_URL=https://ktbkoco.com/" >> .env
+            echo "VITE_REDIRECT_URL=https://ktbkoco.com/oauth/kakao/callback" >> .env
+            echo "VITE_KAKAO_CLIENT_ID=${{ secrets.KAKAO_CLIENT_ID }}" >> .env
+          else
+            echo "VITE_API_BASE_URL=https://koco.click/" >> .env
+            echo "VITE_REDIRECT_URL=https://koco.click/oauth/kakao/callback" >> .env
+            echo "VITE_KAKAO_CLIENT_ID=${{ secrets.KAKAO_CLIENT_ID }}" >> .env
+          fi
 
-    - name: Test frontend
-      run: |
-        cd frontend
-        npm test -- --watchAll=false
+      - name: Build React App
+        run: npm run build
 
-    # 3. Java (Backend)
-    - name: Set up Java
-      uses: actions/setup-java@v3
-      with:
-        distribution: 'temurin'
-        java-version: '17'
+```
+---
 
-    - name: Build backend and run tests
-      run: |
-        cd backend
-        ./gradlew clean check
+**(4) 백엔드 `.github/workflows/deploy.yml` 에서의 ci 주요 구조**
 
-    # 4. Python (AI)
-    - name: Set up Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: '3.10'
+```yaml
+name: Deploy Spring Boot App
 
-    - name: Install AI dependencies
-      run: |
-        cd ai
-        pip install -r requirements.txt
+on:
 
-    - name: Lint AI (flake8)
-      run: |
-        cd ai
-        flake8 .
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'ECR 이미지 태그 (예: v1.0.0)'
+        required: true
 
-    - name: Test AI (pytest)
-      run: |
-        cd ai
-        pytest
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_HOST: ${{ secrets.ECR_HOST }}
+  IMAGE_TAG: ${{ github.event.inputs.image_tag }}
+  DEPLOY_ZIP_KEY: spring-app-deploy.zip
 
-    # 5. Slack 알림
-    - name: Notify to Slack
-      if: always()
-      uses: rtCamp/action-slack-notify@v2
-      env:
-        SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
-        SLACK_USERNAME: GitHub Actions
-        SLACK_ICON_EMOJI: ":rocket:"
-        SLACK_MESSAGE: |
-          *[CI 결과]* `${{ github.repository }}`
-          • 브랜치: `${{ github.ref_name }}`
-          • 상태: `${{ job.status }}`
-          • 커밋: `${{ github.event.head_commit.message }}`
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
 
+      # ───────────────────────────────────────────────────────────────
+      # 1) Set dynamic S3 bucket and ECR repo name based on branch
+      # ───────────────────────────────────────────────────────────────
+      - name: Configure environment for branch
+        run: |
+          BRANCH=${GITHUB_REF#refs/heads/}
+          if [ "$BRANCH" = "dev" ]; then
+            echo "S3_BUCKET=dev-koco-codedeploy-artifacts" >> $GITHUB_ENV
+            echo "ECR_REPO_NAME=dev-app-repo"               >> $GITHUB_ENV
+            echo "SSM_PATH=/spring/dev/"                    >> $GITHUB_ENV
+            echo "CD_APP_NAME=dev-was-deploy-app"           >> $GITHUB_ENV
+            echo "CD_DG_NAME=dev-was-deploy-group"          >> $GITHUB_ENV
+          else
+            echo "S3_BUCKET=prod-koco-codedeploy-artifacts" >> $GITHUB_ENV
+            echo "ECR_REPO_NAME=prod-app-repo"              >> $GITHUB_ENV
+            echo "SSM_PATH=/spring/prod/"                   >> $GITHUB_ENV
+            echo "CD_APP_NAME=prod-was-deploy-app"          >> $GITHUB_ENV
+            echo "CD_DG_NAME=prod-was-deploy-group"         >> $GITHUB_ENV
+          fi
+
+      # ───────────────────────────────────────────────────────────────
+      # 2) If manual dispatch, check for existing tag
+      # ───────────────────────────────────────────────────────────────
+      - name: Check if tag already exists in ECR
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          FULL_REPO="$ECR_HOST/$ECR_REPO_NAME"
+          echo "🔍 Checking if tag '$IMAGE_TAG' exists at $FULL_REPO..."
+          RESULT=$(aws ecr describe-images \
+            --registry-id ${ECR_HOST%%.*} \
+            --repository-name $ECR_REPO_NAME \
+            --image-ids imageTag=$IMAGE_TAG \
+            --region $AWS_REGION 2>/dev/null || true)
+          if echo "$RESULT" | grep -q imageDigest; then
+            echo "❌ ERROR: Tag '$IMAGE_TAG' already exists in $FULL_REPO."
+            exit 1
+          fi
+
+      # ───────────────────────────────────────────────────────────────
+      # 3) Build & Push Docker image for both dev and main
+      # ───────────────────────────────────────────────────────────────
+      - name: Build and Push Docker image to ECR
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          FULL_REPO="$ECR_HOST/$ECR_REPO_NAME"
+          echo "🔐 Logging in to Amazon ECR at $FULL_REPO..."
+          aws ecr get-login-password --region $AWS_REGION \
+            | docker login --username AWS --password-stdin $ECR_HOST
+
+          echo "🔧 Building Docker image..."
+          docker build -t my-spring-app .
+
+          echo "🏷 Tagging image with version: $IMAGE_TAG"
+          docker tag my-spring-app:latest $FULL_REPO:$IMAGE_TAG
+
+          echo "🏷 Tagging image as latest"
+          docker tag my-spring-app:latest $FULL_REPO:latest
+
+          echo "📤 Pushing image $FULL_REPO:$IMAGE_TAG"
+          docker push $FULL_REPO:$IMAGE_TAG
+
+          echo "📤 Pushing image $FULL_REPO:latest"
+          docker push $FULL_REPO:latest
 ```
 ---
 
