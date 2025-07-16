@@ -6,6 +6,7 @@ Docker 도입 후 서비스는 다음과 같은 구조로 구성됩니다.
 각 환경은 동일한 구성 요소로 이루어져 있으며, **Dev 환경**은 테스트 및 검증용, **Prod 환경**은 실제 서비스 사용자 대상입니다.
 
 <img width="924" alt="docker_architecture" src="https://github.com/user-attachments/assets/6055b11c-22ec-4d16-985a-d4eac2682e66" />
+<img width="825" height="645" alt="image" src="https://github.com/user-attachments/assets/cb8f7550-9118-43cb-ab06-24822a4a454f" />
 
 # Docker 도입 결정 및 범위
 ## 1. 도입 배경 (왜 Docker를 도입했는가?)
