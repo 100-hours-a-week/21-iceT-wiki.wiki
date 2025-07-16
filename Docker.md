@@ -5,12 +5,11 @@
 Docker 도입 후 서비스는 다음과 같은 구조로 구성됩니다.  
 각 환경은 동일한 구성 요소로 이루어져 있으며, **Dev 환경**은 테스트 및 검증용, **Prod 환경**은 실제 서비스 사용자 대상입니다.
 
-<img width="924" alt="docker_architecture" src="https://github.com/user-attachments/assets/6055b11c-22ec-4d16-985a-d4eac2682e66" />
 <img width="825" height="645" alt="image" src="https://github.com/user-attachments/assets/cb8f7550-9118-43cb-ab06-24822a4a454f" />
 
 # Docker 도입 결정 및 범위
 ## 1. 도입 배경 (왜 Docker를 도입했는가?)
-> 우리 서비스는 단일 EC2 인스턴스에서 React(프론트엔드), Spring Boot(백엔드), FastAPI(AI 서비스), MySQL(DB)로 구성되어 있으며, 깃허브에서 git pull로 EC2로 받아오는 방식으로 수동 배포를 진행해 왔습니다. 
+> 우리 서비스는 단일 EC2 인스턴스에서 React(프론트엔드), Spring Boot(백엔드), MySQL(DB)로 구성되어 있으며, 깃허브에서 git clone으로 EC2로 받아오는 방식으로 수동 배포를 진행해 왔습니다. 
 <br>이후 GitHub Actions 기반의 CI/CD 파이프라인을 도입하며 자동화 수준을 높였지만, 여전히 각 서비스가 동일한 EC2 OS 내에서 실행됨에 따라 환경 충돌, 확장성 부족같은 문제가 발생했습니다.
 
 따라서, Docker를 도입하기로 결정한 이유는 아래와 같습니다:
@@ -34,15 +33,13 @@ Docker 도입 후 서비스는 다음과 같은 구조로 구성됩니다.
 ## 3. 도입 범위
 Docker를 도입하여 서비스 구성 요소를 다음과 같이 분리된 컨테이너로 관리하고자 합니다:
 
-- React 프론트엔드 → Nginx 기반의 정적 파일 서빙 컨테이너
+- React 프론트엔드 → Nginx 기반 정적 파일 서빙 컨테이너
 
 - Spring Boot 백엔드 → JDK 기반 애플리케이션 컨테이너
 
-- FastAPI(AI) → Python 기반 애플리케이션 컨테이너(GCP의 GPU 인스턴스에서 컨테이너화)
+- FastAPI(AI) → Python 기반 애플리케이션 컨테이너
 
-- AI Model → GCP의 GPU 인스턴스에 컨테이너로 배포
-
-- MySQL 데이터베이스 → 컨테이너로 관리하지 않고, AWS RDS 사용
+- MySQL 데이터베이스 → MYSQL 컨테이너로 사용 
   
 ---
 
@@ -99,6 +96,7 @@ Docker를 도입하여 서비스 구성 요소를 다음과 같이 분리된 컨
 2. **코드 빌드 (Dockerfile)**
    - Spring Boot는 `./gradlew build`를 수행하여 `.jar` 생성
    - React는 `npm run build`를 수행하여 `build` 폴더 생성
+   - FAST API는 `requirements.txt`를 설치
 
 3. **Docker 이미지 빌드**
    
@@ -205,17 +203,6 @@ networks:
 
 ---
 
-### 🧑‍💻 개발 환경 vs 운영 환경에서의 컨테이너 활용 차이
-
-| 항목             | 개발 환경                                | 운영 환경                                                     |
-|------------------|--------------------------------------------|----------------------------------------------------------------|
-| **사용 도구**     | `docker-compose` 중심                    | `docker run`, GitHub Actions 자동 배포                         |
-| **설정 파일**     | `.env` 파일로 환경 변수 관리              | 환경 변수 직접 주입 또는 AWS Secrets Manager 연동                  |
-| **DB 사용**       | EC2에 MySQL 설치하여 사용     | 독립된 RDS로 운영                    |
-| **빌드/실행 방식** | `docker-compose up --build`로 전체 실행 | GitHub Actions에서 Docker 이미지 빌드 & EC2로 배포             |
-| **로그 확인**     | `docker-compose logs` 또는 `docker logs` | 프로메테우스, 그라파나 모니터링 도구 연동       |                            |
-
-
 #### 개발 환경에서의 Docker Compose 구성
 ```yaml
 version: "3.8"
@@ -291,7 +278,7 @@ services:
 - **Docker 이미지 저장소**: AWS ECR
 - **CI**: GitHub Actions  
 - **CD**: AWS CodeDeploy  
-- **AI 서비스**: GCP Cloud GPU 인스턴스와 연결, FastAPI는 GCP에서 직접 호스팅
+- **AI 서비스**: FastAPI는 퍼블릭 인스턴스에서 직접 호스팅
 
 
 >이 구조는 **환경 일관성, 확장성, 보안성**을 고려하여 설계되었으며, CI/CD 자동화와 클라우드 자원 활용을 통해 서비스 배포 속도와 안정성을 확보했습니다.
