@@ -1,10 +1,7 @@
 # EKS 아키텍처 다이어그램
-
 EKS 클러스터에서 서비스가 구성된 전반적인 구조를 나타낸 다이어그램입니다.  
-예: 클러스터 노드 배치, 각 파드가 어떤 노드에 있고 어떤 서비스로 묶여있는지, 외부 요청이 Ingress를 통해 파드로 전달되는 경로 등
-
-<img width="1161" height="568" alt="eks-architecture-1" src="https://github.com/user-attachments/assets/23822ec3-c81e-43d6-8dde-ddda6f226b96" />
-
+(예: 클러스터 노드 배치, 각 파드가 어떤 노드에 있고 어떤 서비스로 묶여있는지, 외부 요청이 Ingress를 통해 파드로 전달되는 경로 등)
+<img width="1180" height="575" alt="스크린샷 2025-07-20 오후 2 49 57" src="https://github.com/user-attachments/assets/9d84face-4e94-4d89-a7c8-90c8ed81f39c" />
 <img width="913" height="629" alt="eks-architecture-2" src="https://github.com/user-attachments/assets/f334163a-03f9-42a7-8a79-97516417f2e2" />
 
 ---
