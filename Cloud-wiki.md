@@ -8,7 +8,7 @@
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/CD_rewrite">3. CD</a><h3>
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Docker">4. Docker</a><h3>
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Kubeadm">5. Kubeadm</a><h3>
-<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Kubernetes(EKS)">6. Kubernetes</a><h3>
+<h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/Kubernetes">6. Kubernetes</a><h3>
 
 <h3><a href="https://github.com/100-hours-a-week/21-iceT-wiki/wiki/%ED%81%B4%EB%9D%BC%EC%9A%B0%EB%93%9C-%EB%8F%84%EC%9E%85-%EA%B7%BC%EA%B1%B0">6. 도입근거</a><h3>
 
